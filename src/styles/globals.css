@@ -5,6 +5,10 @@
 @theme inline {
   --breakpoint-xs: 30rem;
 
+  /* The system face covers Cyrillic, Greek and Latin alike, so mixed-script rows stay uniform. */
+  --default-font-family:
+    -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -12,7 +16,7 @@
   --color-foreground: var(--foreground);
 
   --color-positive: var(--color-emerald-500);
-  --color-negative: var(--color-orange-600);
+  --color-negative: var(--color-orange-500);
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -151,7 +155,7 @@
   --background: hsl(224 71.4% 4.1%);
   --foreground: hsl(222 2% 83%);
 
-  --card: hsl(224 71.4% 4.1%);
+  --card: hsl(222 38% 9.5%);
   --card-foreground: hsl(210 20% 98%);
 
   --popover: hsl(224 71.4% 4.1%);
@@ -188,10 +192,12 @@
 
 html {
   @apply bg-background h-full;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  @apply h-full;
+  @apply h-full overscroll-none;
 }
 
 #__next {

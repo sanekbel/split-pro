@@ -13,7 +13,6 @@ import { cn } from '~/lib/utils';
 import type { ExpenseRouter } from '~/server/api/routers/expense';
 import { api } from '~/utils/api';
 import { RecurringExpenseIndicator } from './RecurringExpenseIndicator';
-import { Separator } from '../ui/separator';
 import { BalanceDateContext } from '~/contexts/BalanceDateContext';
 
 type ExpensesOutput =
@@ -42,7 +41,7 @@ export const ExpenseList: React.FC<{
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col">
       {expenses.map((e, index) => {
         const currentDate = e.expenseDate;
         const previousDate = expenses[index - 1]?.expenseDate;
@@ -55,27 +54,29 @@ export const ExpenseList: React.FC<{
         const isCurrencyConversion = e.splitType === SplitType.CURRENCY_CONVERSION;
         const isFuture = null !== cutoff && e.expenseDate.getTime() >= cutoff;
         const nextExpense = expenses[index + 1];
+        const isLastOfMonth =
+          !nextExpense ||
+          currentDate.getMonth() !== nextExpense.expenseDate.getMonth() ||
+          currentDate.getFullYear() !== nextExpense.expenseDate.getFullYear();
         const isLastUpcoming =
           isFuture && (!nextExpense || nextExpense.expenseDate.getTime() < cutoff);
 
         return (
           <React.Fragment key={e.id}>
             {isFirstOfMonth && (
-              <div className="flex flex-row items-center gap-4 pt-2">
-                <div className="text-xs font-medium text-gray-700 uppercase">
-                  {new Intl.DateTimeFormat(i18n.language, {
-                    month: 'long',
-                    year: 'numeric',
-                  }).format(currentDate)}
-                </div>
-                <Separator className="flex-1 bg-gray-800" />
-              </div>
+              <h2 className="text-muted-foreground px-4 pt-4 pb-2 text-sm font-medium first-letter:uppercase">
+                {new Intl.DateTimeFormat(i18n.language, {
+                  month: 'long',
+                  year: 'numeric',
+                }).format(currentDate)}
+              </h2>
             )}
             <Link
               href={`/${isGroup ? 'groups' : 'balances'}/${contactId}/expenses/${e.id}`}
               className={cn(
-                'group/expense flex items-center justify-between',
-                isFirstOfMonth ? 'pb-2' : 'py-2',
+                'group/expense bg-card active:bg-accent flex min-h-16 items-center justify-between gap-3 px-4 py-2.5',
+                isFirstOfMonth && 'rounded-t-2xl',
+                isLastOfMonth ? 'rounded-b-2xl' : 'border-b',
                 isFuture && 'opacity-50 grayscale',
               )}
               title={isFuture ? t('expense_list.future_expense') : undefined}
@@ -86,7 +87,7 @@ export const ExpenseList: React.FC<{
               {!isSettlement && !isCurrencyConversion && <Expense e={e} userId={userId} />}
             </Link>
             {isLastUpcoming && (
-              <p className="text-muted-foreground flex items-center gap-1 text-xs">
+              <p className="text-muted-foreground flex items-center gap-1 px-4 py-2 text-xs">
                 <ArrowUp className="size-3" aria-hidden="true" />
                 {t('expense_list.upcoming_expenses')}
               </p>
@@ -98,8 +99,24 @@ export const ExpenseList: React.FC<{
   );
 };
 
+const ExpenseDate: React.FC<{ e: SingleExpenseOutput; last?: boolean }> = ({ e, last }) => {
+  const { toUIDate } = useTranslationWithUtils();
+
+  return (
+    <>
+      {toUIDate(e.expenseDate)}
+      {null !== e.recurrenceId && (
+        <span className="ml-1 inline-flex align-middle">
+          <RecurringExpenseIndicator />
+        </span>
+      )}
+      {last ? null : ' · '}
+    </>
+  );
+};
+
 const Expense: ExpenseComponent = ({ e, userId }) => {
-  const { displayName, toUIDate, t, getCurrencyHelpersCached } = useTranslationWithUtils();
+  const { displayName, t, getCurrencyHelpersCached } = useTranslationWithUtils();
   const router = useRouter();
   const { friendId } = router.query;
 
@@ -116,19 +133,12 @@ const Expense: ExpenseComponent = ({ e, userId }) => {
 
   return (
     <>
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="inline-block w-6 shrink-0 text-center text-xs text-gray-500">
-          {toUIDate(e.expenseDate)}
-          {null !== e.recurrenceId && (
-            <span className="mt-1 flex justify-center">
-              <RecurringExpenseIndicator />
-            </span>
-          )}
-        </div>
-        <CategoryIcon category={e.category} className="size-5 shrink-0 text-gray-400" />
+      <div className="flex min-w-0 items-center gap-3">
+        <CategoryIcon category={e.category} className="text-muted-foreground size-5 shrink-0" />
         <div className="min-w-0 pe-1">
-          <p className="truncate text-sm lg:text-base">{e.name}</p>
-          <p className="truncate text-xs text-gray-500">
+          <p className="truncate">{e.name}</p>
+          <p className="text-muted-foreground truncate text-[13px]">
+            <ExpenseDate e={e} />
             {t(e.amount < 0n ? 'expense_list.user_received' : 'expense_list.user_paid', {
               actor: e.paidByUser.id === userId ? 'you' : 'other',
               user: displayName(e.paidByUser),
@@ -144,14 +154,14 @@ const Expense: ExpenseComponent = ({ e, userId }) => {
               {t(youPaid ? 'ui.expense.statements.you_lent' : 'ui.expense.statements.you_owe')}
             </div>
             <div
-              className={`xs:max-w-full max-w-32 truncate text-right ${youPaid ? 'text-positive' : 'text-negative'}`}
+              className={`xs:max-w-full max-w-32 truncate text-right font-medium tabular-nums ${youPaid ? 'text-positive' : 'text-negative'}`}
             >
               {toUIString(yourExpenseAmount)}
             </div>
           </>
         ) : (
           <div>
-            <p className="text-xs text-gray-400">{t('ui.not_involved')}</p>
+            <p className="text-muted-foreground text-xs">{t('ui.not_involved')}</p>
           </div>
         )}
       </div>
@@ -160,7 +170,7 @@ const Expense: ExpenseComponent = ({ e, userId }) => {
 };
 
 const Settlement: ExpenseComponent = ({ e, userId }) => {
-  const { displayName, toUIDate, t, getCurrencyHelpersCached } = useTranslationWithUtils();
+  const { displayName, t, getCurrencyHelpersCached } = useTranslationWithUtils();
 
   const { toUIString } = getCurrencyHelpersCached(e.currency);
 
@@ -168,18 +178,10 @@ const Settlement: ExpenseComponent = ({ e, userId }) => {
   const userDetails = api.user.getUserDetails.useQuery({ userId: receiverId! });
 
   return (
-    <div className="flex items-center gap-4">
-      <div className="inline-block w-6 text-center text-xs text-gray-500">
-        {toUIDate(e.expenseDate)}
-        {null !== e.recurrenceId && (
-          <span className="mt-1 flex justify-center">
-            <RecurringExpenseIndicator />
-          </span>
-        )}
-      </div>
-      <SettleupIcon className="size-5 shrink-0 text-gray-400" />
+    <div className="flex min-w-0 items-center gap-3">
+      <SettleupIcon className="text-muted-foreground size-5 shrink-0" />
       <div className="min-w-0">
-        <p className="line-clamp-2 text-sm text-gray-400">
+        <p className="line-clamp-2">
           {t('expense_list.settlement', {
             payerRole: e.paidByUser.id === userId ? 'you' : 'other',
             receiverRole: receiverId === userId ? 'you' : 'other',
@@ -188,13 +190,16 @@ const Settlement: ExpenseComponent = ({ e, userId }) => {
             receiver: displayName(userDetails.data),
           })}
         </p>
+        <p className="text-muted-foreground text-[13px]">
+          <ExpenseDate e={e} last />
+        </p>
       </div>
     </div>
   );
 };
 
 const CurrencyConversion: ExpenseComponent = ({ e, userId }) => {
-  const { displayName, toUIDate, t, getCurrencyHelpersCached } = useTranslationWithUtils();
+  const { displayName, t, getCurrencyHelpersCached } = useTranslationWithUtils();
 
   const receiverId = e.expenseParticipants.find((p) => p.userId !== e.paidBy)?.userId;
   const userDetails = api.user.getUserDetails.useQuery(
@@ -211,25 +216,18 @@ const CurrencyConversion: ExpenseComponent = ({ e, userId }) => {
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-4">
-      <div className="inline-block w-6 shrink-0 text-center text-xs text-gray-500">
-        {toUIDate(e.expenseDate)}
-        {null !== e.recurrenceId && (
-          <span className="mt-1 flex justify-center">
-            <RecurringExpenseIndicator />
-          </span>
-        )}
-      </div>
-      <CurrencyConversionIcon className="size-5 shrink-0 text-gray-400" />
+    <div className="flex min-w-0 items-center gap-3">
+      <CurrencyConversionIcon className="text-muted-foreground size-5 shrink-0" />
       <div className="min-w-0">
-        <p className="truncate text-sm lg:text-base">
+        <p className="truncate">
           {getCurrencyHelpersCached(e.currency).toUIString(e.amount)} ➡️{' '}
           {
             /* @ts-ignore */
             getCurrencyHelpersCached(e.conversionTo.currency).toUIString(e.conversionTo.amount)
           }
         </p>
-        <p className="truncate text-xs text-gray-500">
+        <p className="text-muted-foreground truncate text-[13px]">
+          <ExpenseDate e={e} />
           {t('expense_list.conversion_for_users', {
             payerRole: e.paidByUser.id === userId ? 'you' : 'other',
             receiverRole: receiverId === userId ? 'you' : 'other',

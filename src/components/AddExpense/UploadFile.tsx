@@ -59,11 +59,16 @@ export const UploadFile: React.FC = () => {
   );
 
   return (
-    <Label htmlFor="picture" className="cursor-pointer">
+    <Label
+      htmlFor="picture"
+      className="-mr-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center"
+      title={t('expense_details.receipt.title')}
+    >
+      <span className="sr-only">{t('expense_details.receipt.title')}</span>
       {file || fileKey ? (
-        <ImageUploaded className="text-primary h-6 w-6" />
+        <ImageUploaded className="text-primary size-6 shrink-0" />
       ) : (
-        <ImagePlus className="h-6 w-6 text-gray-300" />
+        <ImagePlus className="text-muted-foreground size-6 shrink-0" />
       )}
       <Input
         onChange={handleFileChange}

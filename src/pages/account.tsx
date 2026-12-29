@@ -35,6 +35,7 @@ import {
   isBankConnectionConfigured,
   whichBankConnectionConfigured,
 } from '~/server/bankTransactionHelper';
+import { useIsPwa } from '~/hooks/useIsPwa';
 import { api } from '~/utils/api';
 import type { NextPageWithUser } from '~/types';
 import { DebugInfo } from '~/components/Account/DebugInfo';
@@ -49,6 +50,7 @@ const AccountPage: NextPageWithUser<{
 }> = ({ feedBackPossible, bankConnectionEnabled, bankConnection, maxUploadFileSizeMB }) => {
   const { t } = useTranslation();
   const router = useRouter();
+  const isPwa = useIsPwa();
   const userQuery = api.user.me.useQuery();
   const downloadQuery = api.user.downloadData.useMutation();
   const updateDetailsMutation = api.user.updateUserDetail.useMutation();
@@ -105,12 +107,12 @@ const AccountPage: NextPageWithUser<{
         <title>{t('account.title')}</title>
       </Head>
       <MainLayout title={t('account.title')} header={header}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="bg-card flex items-center justify-between gap-2 rounded-2xl p-4">
+          <div className="flex items-center gap-3">
             <EntityAvatar entity={userQuery.data} size={50} />
             <div>
               <div className="text-xl font-semibold">{userQuery.data?.name}</div>
-              <div className="text-sm text-gray-500">{userQuery.data?.email}</div>
+              <div className="text-muted-foreground text-sm">{userQuery.data?.email}</div>
             </div>
           </div>
           {!userQuery.isPending && (
@@ -123,87 +125,87 @@ const AccountPage: NextPageWithUser<{
             />
           )}
         </div>
-        <div className="mt-8 flex flex-col gap-4">
-          <LanguagePicker>
-            <AccountButton>
-              <Languages className="size-5 text-green-500" />
-              {t('account.change_language')}
+        <div className="mt-4 flex flex-col gap-5">
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <LanguagePicker>
+              <AccountButton>
+                <Languages className="size-5" />
+                {t('account.change_language')}
+              </AccountButton>
+            </LanguagePicker>
+            <SubscribeNotification />
+            <BankConnection
+              bankConnectionEnabled={bankConnectionEnabled}
+              bankConnection={bankConnection}
+            >
+              <AccountButton>
+                <CreditCard className="size-5" />
+                {userQuery.data?.obapiProviderId
+                  ? t('actions.reconnect')
+                  : t('actions.connect')}{' '}
+                {t('bank_transactions.to_bank')}
+              </AccountButton>
+            </BankConnection>
+          </div>
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <AccountButton onClick={downloadData} disabled={downloading} loading={downloading}>
+              <FileDown className="size-5" />
+              {t('account.download_splitpro_data')}
             </AccountButton>
-          </LanguagePicker>
-
-          <BankConnection
-            bankConnectionEnabled={bankConnectionEnabled}
-            bankConnection={bankConnection}
-          >
-            <AccountButton>
-              <CreditCard className="size-5 text-teal-500" />
-              {userQuery.data?.obapiProviderId ? t('actions.reconnect') : t('actions.connect')}{' '}
-              {t('bank_transactions.to_bank')}
+            <AccountButton href="/import-splitwise">
+              <DownloadCloud className="size-5" />
+              {t('account.import_from_splitwise')}
             </AccountButton>
-          </BankConnection>
-
-          <AccountButton href="https://github.com/oss-apps/split-pro">
-            <SiGithub className="size-5" />
-            {t('account.star_on_github')}
-          </AccountButton>
-
-          <AccountButton href="https://github.com/sponsors/krokosik">
-            <HeartHandshakeIcon className="size-5 text-pink-600" />
-            {t('account.support_us')}
-          </AccountButton>
-
-          {feedBackPossible && <SubmitFeedback />}
-
-          <SubscribeNotification />
-
-          <AccountButton href="https://www.producthunt.com/products/splitpro/reviews/new">
-            <Star className="size-5 text-yellow-400" />
-            {t('account.write_review')}
-          </AccountButton>
-
-          <DownloadAppDrawer>
-            <AccountButton>
-              <Download className="size-5 text-blue-500" />
-              {t('account.download_app')}
+            <ApiKeys>
+              <AccountButton>
+                <KeyRound className="size-5" />
+                {t('account.api_keys.title')}
+              </AccountButton>
+            </ApiKeys>
+          </div>
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            {!isPwa && (
+              <>
+                <DownloadAppDrawer>
+                  <AccountButton>
+                    <Download className="size-5" />
+                    {t('account.download_app')}
+                  </AccountButton>
+                </DownloadAppDrawer>
+              </>
+            )}
+            <DebugInfo>
+              <AccountButton>
+                <BadgeInfo className="size-5" />
+                {t('account.debug_info')}
+              </AccountButton>
+            </DebugInfo>
+          </div>
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            {feedBackPossible && <SubmitFeedback />}
+            <AccountButton href="https://github.com/oss-apps/split-pro">
+              <SiGithub className="size-5" />
+              {t('account.star_on_github')}
             </AccountButton>
-          </DownloadAppDrawer>
-
-          <AccountButton onClick={downloadData} disabled={downloading} loading={downloading}>
-            <FileDown className="size-5 text-teal-500" />
-            {t('account.download_splitpro_data')}
-          </AccountButton>
-
-          <AccountButton href="/import-splitwise">
-            <DownloadCloud className="size-5 text-violet-500" />
-            {t('account.import_from_splitwise')}
-          </AccountButton>
-
-          <ApiKeys>
-            <AccountButton>
-              <KeyRound className="size-5 text-amber-500" />
-              {t('account.api_keys.title')}
+            <AccountButton href="https://github.com/sponsors/krokosik">
+              <HeartHandshakeIcon className="size-5" />
+              {t('account.support_us')}
             </AccountButton>
-          </ApiKeys>
-
-          <DebugInfo>
-            <AccountButton>
-              <BadgeInfo className="size-5 text-red-700" />
-              {t('account.debug_info')}
+            <AccountButton href="https://www.producthunt.com/products/splitpro/reviews/new">
+              <Star className="size-5" />
+              {t('account.write_review')}
             </AccountButton>
-          </DebugInfo>
-        </div>
-
-        <div className="mt-2 flex justify-center">
-          <Button
-            variant="ghost"
-            className="text-orange-600 hover:text-orange-600/90"
-            onClick={onSignOut}
-          >
-            {t('account.logout')}
-          </Button>
-        </div>
-        <div className="mt-6 flex justify-center">
-          <DeleteAccount />
+          </div>
+          <div className="bg-card divide-y overflow-hidden rounded-2xl text-center">
+            <Button
+              variant="ghost"
+              className="text-negative h-13 w-full rounded-none text-base font-normal"
+              onClick={onSignOut}
+            >
+              {t('account.logout')}
+            </Button>
+            <DeleteAccount />
+          </div>
         </div>
       </MainLayout>
     </>

@@ -14,7 +14,7 @@ export const CategoryPicker: React.FC<{
 
   const trigger = useMemo(
     () => (
-      <div className="flex w-[73px] cursor-pointer justify-center rounded-lg border py-2">
+      <div className="bg-secondary flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl">
         <CategoryIcon category={category} size={20} />
       </div>
     ),

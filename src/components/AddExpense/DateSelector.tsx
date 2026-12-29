@@ -24,11 +24,11 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
           <Button
             variant="ghost"
             className={cn(
-              'h-9 justify-start p-0 text-left font-normal',
+              'h-11 justify-start gap-3 p-0 text-left text-base font-normal',
               !calendarProps.selected && 'text-muted-foreground',
             )}
           >
-            <CalendarIcon className="text-primary mr-2 size-6" />
+            <CalendarIcon className="text-muted-foreground size-5" />
             {calendarProps.selected ? (
               toUIDate(calendarProps.selected, { useToday: true })
             ) : (

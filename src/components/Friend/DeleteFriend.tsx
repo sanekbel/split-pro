@@ -45,8 +45,9 @@ export const DeleteFriend: React.FC<{
       loading={deleteFriendMutation.isPending}
       variant="destructive"
     >
-      <Button variant="ghost" className="px-0">
-        <Trash2 className="text-red-500" size={20} />
+      <Button variant="ghost" className="h-11 gap-2 text-red-500 hover:text-red-500/90">
+        <Trash2 className="size-5" />
+        {t('friend.delete_confirmation.title')}
       </Button>
     </SimpleConfirmationDialog>
   );

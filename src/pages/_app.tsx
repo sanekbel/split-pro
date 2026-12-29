@@ -1,11 +1,9 @@
 import i18nConfig from '@/next-i18next.config.js';
 import { SerwistProvider } from '@serwist/turbopack/react';
-import { clsx } from 'clsx';
 import { type Session } from 'next-auth';
 import { SessionProvider, useSession } from 'next-auth/react';
 import { appWithTranslation, useTranslation } from 'next-i18next';
 import { type AppProps } from 'next/app';
-import localFont from 'next/font/local';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -20,43 +18,9 @@ import { api } from '~/utils/api';
 import 'react-easy-crop/react-easy-crop.css';
 import '~/styles/globals.css';
 
-// Self-hosted so builds work offline (e.g. in the Nix sandbox).
-const poppins = localFont({
-  src: [
-    {
-      path: '../../node_modules/@fontsource/poppins/files/poppins-latin-200-normal.woff2',
-      weight: '200',
-      style: 'normal',
-    },
-    {
-      path: '../../node_modules/@fontsource/poppins/files/poppins-latin-300-normal.woff2',
-      weight: '300',
-      style: 'normal',
-    },
-    {
-      path: '../../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2',
-      weight: '500',
-      style: 'normal',
-    },
-    {
-      path: '../../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2',
-      weight: '600',
-      style: 'normal',
-    },
-    {
-      path: '../../node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  display: 'swap',
-});
 const toastOptions = { duration: 1500 };
+// Keeps toasts clear of the Dynamic Island and away from the bottom navigation.
+const toastOffset = { top: 'calc(env(safe-area-inset-top) + 8px)' };
 
 type PageWithAuth = AppProps['Component'] & { auth?: boolean };
 type AppPropsWithAuth = AppProps<{ session: Session | null }> & { Component: PageWithAuth };
@@ -76,9 +40,10 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
   const baseUrl = global?.window?.location?.origin;
 
   return (
-    <main className={clsx(poppins.className, 'h-full')}>
+    <main className={Component.auth ? 'h-full' : 'h-full pt-[env(safe-area-inset-top)]'}>
       <Head>
         <title>{t('meta.title')}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" href="/favicon.ico" />
         <meta name="application-name" content={t('meta.application_name')} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -91,7 +56,7 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
         <meta name="msapplication-tap-highlight" content="no" />
 
         <meta name="theme-color" content="#030711" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
         <link rel="apple-touch-icon" href="/icons/ios/144.png" />
         <link rel="apple-touch-icon" sizes="152x152" href="/icons/ios/152.png" />
@@ -121,7 +86,11 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
         <SessionProvider session={session}>
           <CurrencyHelpersProvider>
             <ThemeProvider attribute="class" defaultTheme="dark">
-              <Toaster toastOptions={toastOptions} />
+              <Toaster
+                position="top-center"
+                mobileOffset={toastOffset}
+                toastOptions={toastOptions}
+              />
               {Component.auth ? (
                 <Auth pageProps={pageProps} Page={Component} />
               ) : (

@@ -17,18 +17,24 @@ export const BalanceEntry: React.FC<{
 
   const currentRoute = router.pathname;
 
-  const stopPropagation = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
+  // Only the currency picker opts out of navigation; the amount itself opens the entry.
+  const onAmountClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
+    if (e.target instanceof Element && e.target.closest('button, [role="dialog"]')) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
   }, []);
 
   return (
-    <Link className="flex items-center justify-between" href={`${currentRoute}/${id}`}>
+    <Link
+      className="active:bg-accent flex min-h-16 items-center justify-between gap-3 px-4 py-2.5"
+      href={`${currentRoute}/${id}`}
+    >
       <div className="flex min-w-0 items-center gap-3">
-        <EntityAvatar entity={entity} size={35} />
+        <EntityAvatar entity={entity} size={40} />
         <div className="text-foreground truncate">{displayName(entity)}</div>
       </div>
-      <div className="text-right" onClick={stopPropagation}>
+      <div className="shrink-0 text-right" onClick={onAmountClick}>
         <ConvertibleBalance withText balances={balances} entityId={id} />
       </div>
     </Link>

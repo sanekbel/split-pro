@@ -3,17 +3,25 @@ import Link from 'next/link';
 import React from 'react';
 
 import { Button, type ButtonProps } from '~/components/ui/button';
+import { cn } from '~/lib/utils';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 
 /** The "Settle up" button, passed as a drawer trigger so it has to forward its props and ref. */
-export const SettleUpButton = React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
-  const { t } = useTranslationWithUtils();
-  return (
-    <Button ref={ref} size="sm" variant="secondary" responsiveIcon {...props}>
-      <HandCoins className="size-4 text-gray-400" /> {t('actions.settle_up')}
-    </Button>
-  );
-});
+export const SettleUpButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, ...props }, ref) => {
+    const { t } = useTranslationWithUtils();
+    return (
+      <Button
+        ref={ref}
+        variant="secondary"
+        className={cn(className, 'h-11 min-w-0 flex-1 gap-2 rounded-xl px-3')}
+        {...props}
+      >
+        <HandCoins className="size-4" /> {t('actions.settle_up')}
+      </Button>
+    );
+  },
+);
 SettleUpButton.displayName = 'SettleUpButton';
 
 /**
@@ -30,13 +38,13 @@ export const EntityActions: React.FC<{
   const { t } = useTranslationWithUtils();
 
   return (
-    <div className={className ?? 'mt-6 mb-4 flex justify-center gap-2'}>
+    <div className={className ?? 'mt-3 mb-4 flex gap-2'}>
       {addExpenseDisabled ? (
-        <Button size="sm" className="w-40 gap-1 text-sm lg:w-[180px]" disabled>
+        <Button className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-3" disabled>
           <PlusIcon className="size-4" /> {t('actions.add_expense')}
         </Button>
       ) : (
-        <Button size="sm" className="w-40 gap-1 text-sm lg:w-[180px]" asChild>
+        <Button className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-3" asChild>
           <Link href={addExpenseHref}>
             <PlusIcon className="size-4" /> {t('actions.add_expense')}
           </Link>

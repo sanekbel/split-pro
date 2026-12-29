@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { type Participant, useAddExpenseStore } from '~/store/addStore';
+import { cn } from '~/lib/utils';
 import { api } from '~/utils/api';
 import { deserializeDefaultSplit } from '~/lib/defaultSplit';
 import {
@@ -166,7 +167,8 @@ export const SelectUserOrGroup: React.FC<{
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-3">
+      {/* The invite controls only matter once there is an address to invite. */}
+      <div className={cn('flex flex-col items-start gap-3', !nameOrEmail && 'hidden')}>
         <InvitationOption
           enabled={enableSendingInvites}
           checked={sendInvite}
@@ -216,66 +218,76 @@ export const SelectUserOrGroup: React.FC<{
         ) : null}
         {filteredFriends?.length ? (
           <>
-            <div className="font-normal text-gray-500">{t('actors.friends')}</div>
-            {filteredFriends.map((f) => (
-              <button
-                disabled={adding}
-                key={f.id}
-                className="flex w-full items-center justify-between border-b border-gray-900 py-4"
-                onClick={() => handleFriendClick(f)}
-              >
-                <div className="flex min-w-0 items-center gap-4">
-                  <EntityAvatar entity={f} size={35} />
-                  <div className="truncate">{displayName(f)}</div>
-                </div>
-                {participants.some((p) => p.id === f.id) ? (
-                  <div>
-                    <CheckIcon className="text-primary h-4 w-4" />
+            <div className="text-muted-foreground px-4 pt-4 pb-2 text-sm font-medium">
+              {t('actors.friends')}
+            </div>
+            <div className="bg-card divide-y overflow-hidden rounded-2xl">
+              {filteredFriends.map((f) => (
+                <button
+                  disabled={adding}
+                  key={f.id}
+                  className="active:bg-accent flex min-h-16 w-full items-center justify-between px-4 py-2.5"
+                  onClick={() => handleFriendClick(f)}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <EntityAvatar entity={f} size={40} />
+                    <div className="truncate">{displayName(f)}</div>
                   </div>
-                ) : null}
-              </button>
-            ))}
+                  {participants.some((p) => p.id === f.id) ? (
+                    <div>
+                      <CheckIcon className="text-primary h-4 w-4" />
+                    </div>
+                  ) : null}
+                </button>
+              ))}
+            </div>
           </>
         ) : null}
 
         {filteredOtherUsers?.length ? (
           <>
-            <div className="font-normal text-gray-500">{t('actors.other_users')}</div>
-            {filteredOtherUsers.map((f) => (
-              <button
-                disabled={adding}
-                key={f.id}
-                className="flex w-full items-center justify-between border-b border-gray-900 py-4"
-                onClick={() => handleFriendClick(f)}
-              >
-                <div className="flex min-w-0 items-center gap-4">
-                  <EntityAvatar entity={f} size={35} />
-                  <div className="truncate">{displayName(f)}</div>
-                </div>
-                {participants.some((p) => p.id === f.id) ? (
-                  <div>
-                    <CheckIcon className="text-primary h-4 w-4" />
+            <div className="text-muted-foreground px-4 pt-4 pb-2 text-sm font-medium">
+              {t('actors.other_users')}
+            </div>
+            <div className="bg-card divide-y overflow-hidden rounded-2xl">
+              {filteredOtherUsers.map((f) => (
+                <button
+                  disabled={adding}
+                  key={f.id}
+                  className="active:bg-accent flex min-h-16 w-full items-center justify-between px-4 py-2.5"
+                  onClick={() => handleFriendClick(f)}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <EntityAvatar entity={f} size={40} />
+                    <div className="truncate">{displayName(f)}</div>
                   </div>
-                ) : null}
-              </button>
-            ))}
+                  {participants.some((p) => p.id === f.id) ? (
+                    <div>
+                      <CheckIcon className="text-primary h-4 w-4" />
+                    </div>
+                  ) : null}
+                </button>
+              ))}
+            </div>
           </>
         ) : null}
 
         {/*Can't select multiple groups or groups with outside ppl */}
         {filteredGroups?.length && 1 === participants.length ? (
           <>
-            <div className="mt-8 text-gray-500">{t('actors.groups')}</div>
-            <div className="mt-2 flex flex-col gap-1">
+            <div className="text-muted-foreground px-4 pt-4 pb-2 text-sm font-medium">
+              {t('actors.groups')}
+            </div>
+            <div className="bg-card flex flex-col divide-y overflow-hidden rounded-2xl">
               {filteredGroups.map((g) => (
                 <button
                   disabled={adding}
                   key={g.groupId}
-                  className="border-b border-gray-900 py-4"
+                  className="active:bg-accent min-h-16 px-4 py-2.5"
                   onClick={() => onGroupSelect(g.group)}
                 >
-                  <div className="flex min-w-0 items-center gap-4">
-                    <EntityAvatar entity={g.group} size={35} />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <EntityAvatar entity={g.group} size={40} />
                     <p className="truncate">{g.group.name}</p>
                   </div>
                 </button>

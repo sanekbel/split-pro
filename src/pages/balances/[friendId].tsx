@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, Pencil } from 'lucide-react';
+import { ChevronLeftIcon, Ellipsis } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -94,21 +94,29 @@ const FriendPage: NextPageWithUser = ({ user }) => {
       </Head>
       <MainLayout
         title={
-          <div className="flex items-center gap-2">
-            <Link href="/balances">
-              <ChevronLeftIcon className="mr-1 h-6 w-6" />
+          <div className="flex min-w-0 items-center">
+            <Link
+              href="/balances"
+              aria-label={t('actions.back')}
+              className="-ml-3 flex size-11 shrink-0 items-center justify-center"
+            >
+              <ChevronLeftIcon className="size-6" />
             </Link>
-            <p className="text-lg font-normal">{displayName(friendQuery.data)}</p>
+            <p className="truncate text-lg font-semibold">{displayName(friendQuery.data)}</p>
           </div>
         }
         actions={
           <div className="flex items-center gap-2">
-            <DeleteFriend friendId={parsedFriendId} disabled={!(0 === balances.data?.length)} />
             <AppDrawer
               title={t('balances.user_preferences.title')}
               trigger={
-                <Button variant="ghost" size="icon" disabled={!friendQuery.data}>
-                  <Pencil className="size-4" />
+                <Button
+                  variant="ghost"
+                  className="-mr-2.5 size-11 p-0"
+                  aria-label={t('balances.user_preferences.title')}
+                  disabled={!friendQuery.data}
+                >
+                  <Ellipsis className="size-6" />
                 </Button>
               }
             >
@@ -172,6 +180,12 @@ const FriendPage: NextPageWithUser = ({ user }) => {
                       {t('expense_details.clear')}
                     </Button>
                   </div>
+                  <div className="mt-6 border-t pt-2">
+                    <DeleteFriend
+                      friendId={parsedFriendId}
+                      disabled={!(0 === balances.data?.length)}
+                    />
+                  </div>
                 </div>
               )}
             </AppDrawer>
@@ -191,8 +205,10 @@ const FriendPage: NextPageWithUser = ({ user }) => {
         loading={balances.isPending || expenses.isPending || friendQuery.isPending}
       >
         {!friendQuery.data ? null : (
-          <div className="mb-28 transition-discrete starting:opacity-0">
-            <CumulatedBalances entityId={friendQuery.data.id} balances={aggregatedBalances} />
+          <div className="mb-6 transition-discrete starting:opacity-0">
+            <div className="bg-card rounded-2xl p-4">
+              <CumulatedBalances entityId={friendQuery.data.id} balances={aggregatedBalances} />
+            </div>
             <EntityActions
               addExpenseHref={`/add?friendId=${friendQuery.data.id}`}
               settleUp={

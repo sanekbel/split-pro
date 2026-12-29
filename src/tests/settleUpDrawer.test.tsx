@@ -192,8 +192,8 @@ describe('SettleUpDrawer', () => {
     expect(screen.getByRole('textbox', { name: 'Amount' })).toHaveValue('');
     expect(screen.getByRole('combobox', { name: 'Record in' })).toHaveTextContent('Trip');
 
-    await user.click(screen.getByRole('button', { name: /You pay \$12\.5 to Sam Friend/ }));
-    expect(screen.getByRole('textbox', { name: 'Amount' })).toHaveValue('$12.5');
+    await user.click(screen.getByRole('button', { name: /You pay \$12\.50 to Sam Friend/ }));
+    expect(screen.getByRole('textbox', { name: 'Amount' })).toHaveValue('$12.50');
     await user.click(save);
 
     expect(lastPayload()).toEqual(
@@ -482,14 +482,14 @@ describe('SettleUpDrawer', () => {
   it('colours suggestion amounts by direction relative to the current user', async () => {
     const mine = renderDrawer(friendContext([balance(-1250n, 'USD', 7, 'Trip')]));
     await open(mine.user);
-    const pay = screen.getByRole('button', { name: /You pay \$12\.5 to Sam Friend/ });
-    expect(within(pay).getByText('$12.5')).toHaveClass('text-negative');
+    const pay = screen.getByRole('button', { name: /You pay \$12\.50 to Sam Friend/ });
+    expect(within(pay).getByText('$12.50')).toHaveClass('text-negative');
     mine.view.unmount();
 
     const owed = renderDrawer(friendContext([balance(1250n, 'USD', 7, 'Trip')]));
     await open(owed.user);
-    const paid = screen.getByRole('button', { name: /Sam Friend pays \$12\.5 to you/ });
-    expect(within(paid).getByText('$12.5')).toHaveClass('text-positive');
+    const paid = screen.getByRole('button', { name: /Sam Friend pays \$12\.50 to you/ });
+    expect(within(paid).getByText('$12.50')).toHaveClass('text-positive');
     owed.view.unmount();
 
     const group = renderDrawer(groupContext(both(3, 2, 500n)));
@@ -505,13 +505,13 @@ describe('SettleUpDrawer', () => {
   it('shows the visible direction of each suggestion as a translated sentence', async () => {
     const mine = renderDrawer(friendContext([balance(-1250n, 'USD', 7, 'Trip')]));
     await open(mine.user);
-    const pay = screen.getByRole('button', { name: /You pay \$12\.5 to Sam Friend/ });
+    const pay = screen.getByRole('button', { name: /You pay \$12\.50 to Sam Friend/ });
     expect(within(pay).getByText('You pay Sam Friend')).toBeInTheDocument();
     mine.view.unmount();
 
     const owed = renderDrawer(friendContext([balance(1250n, 'USD', 7, 'Trip')]));
     await open(owed.user);
-    const paid = screen.getByRole('button', { name: /Sam Friend pays \$12\.5 to you/ });
+    const paid = screen.getByRole('button', { name: /Sam Friend pays \$12\.50 to you/ });
     expect(within(paid).getByText('Sam Friend pays you')).toBeInTheDocument();
     owed.view.unmount();
 

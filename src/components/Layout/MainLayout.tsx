@@ -1,4 +1,5 @@
 import {
+  PlusIcon,
   ListBulletIcon as SolidListBulletIcon,
   PlusCircleIcon as SolidPlusCircleIcon,
   ChartPieIcon as SolidScaleIcon,
@@ -39,7 +40,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         vaul-drawer-wrapper=""
         className={clsx(
           'bg-background mx-auto flex h-full w-full flex-col lg:ml-[max(170px,calc((100%_-_48rem)/2))] lg:max-w-3xl lg:flex-row',
-          hideAppBar ? '' : '',
         )}
       >
         <nav className="item-center -ml-[170px] hidden w-[170px] shrink-0 px-4 py-4 lg:flex lg:flex-col lg:gap-2">
@@ -80,15 +80,21 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           />
         </nav>
         <div
-          className="w-full overflow-auto lg:border-x lg:border-gray-900 lg:px-6"
+          className="h-full w-full overflow-auto overscroll-contain lg:border-x lg:px-6"
           id="mainlayout"
         >
           {title ? (
-            <div className="mb-2 flex items-center justify-between px-4 py-4">
-              <div className="text-3xl font-bold text-gray-200">{title}</div>
-              {actions}
+            <div className="bg-background/85 sticky top-0 z-20 mb-2 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+              <div className="flex min-h-14 items-center justify-between gap-2">
+                <div className="text-foreground min-w-0 text-[1.75rem] font-bold tracking-tight">
+                  {title}
+                </div>
+                {actions}
+              </div>
             </div>
-          ) : null}
+          ) : (
+            !hideAppBar && <div className="h-[env(safe-area-inset-top)]" />
+          )}
           <div className="px-4">
             {loading ? (
               <div className="mt-10 flex justify-center">
@@ -98,11 +104,23 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               children
             )}
           </div>
-          <div className="h-28 lg:h-0" />
+          <div
+            className={clsx(
+              'lg:h-0',
+              hideAppBar
+                ? 'h-[calc(env(safe-area-inset-bottom)+1rem)]'
+                : 'h-[calc(env(safe-area-inset-bottom)+4.5rem)]',
+            )}
+          />
         </div>
       </div>
 
-      <nav className="bg-opacity-80 fixed bottom-0 flex w-full justify-between border-t px-2 pb-4 shadow-xs backdrop-blur-lg lg:hidden">
+      <nav
+        className={clsx(
+          'bg-background/90 fixed bottom-0 z-30 w-full items-center justify-between border-t px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] backdrop-blur-xl lg:hidden',
+          hideAppBar ? 'hidden' : 'flex',
+        )}
+      >
         <NavItem
           title={t?.('navigation.balances') ?? 'Balances'}
           Icon={SolidScaleIcon}
@@ -115,12 +133,15 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           link="/groups"
           currentPath={currentPath}
         />
-        <NavItem
-          title={t?.('navigation.add') ?? 'Add'}
-          Icon={SolidPlusCircleIcon}
-          link="/add"
-          currentPath={currentPath}
-        />
+        <Link
+          href="/add"
+          aria-label={t?.('navigation.add') ?? 'Add'}
+          className="flex h-14 flex-1 items-center justify-center"
+        >
+          <span className="bg-primary text-primary-foreground flex h-10 w-14 items-center justify-center rounded-full">
+            <PlusIcon className="size-6" />
+          </span>
+        </Link>
         <NavItem
           title={t?.('navigation.activity') ?? 'Activity'}
           Icon={SolidListBulletIcon}
@@ -151,10 +172,15 @@ const NavItem: React.FC<NavItemProps> = ({ title, Icon, link, currentPath }) => 
   return (
     <Link
       href={link}
-      className={clsx('flex w-32 flex-col items-center justify-between gap-2 py-4')}
+      className={clsx('flex h-14 flex-1 flex-col items-center justify-center gap-1')}
     >
-      <Icon className={clsx('h-7 w-7', isActive ? 'text-cyan-500' : 'text-gray-600')} />
-      <span className={clsx('text-xs', isActive ? 'font-medium text-cyan-500' : 'text-gray-500')}>
+      <Icon className={clsx('size-6', isActive ? 'text-cyan-500' : 'text-muted-foreground')} />
+      <span
+        className={clsx(
+          'text-[11px] leading-none font-medium',
+          isActive ? 'text-cyan-500' : 'text-muted-foreground',
+        )}
+      >
         {title}
       </span>
     </Link>
