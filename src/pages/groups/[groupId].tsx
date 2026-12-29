@@ -10,7 +10,6 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { type GetServerSideProps } from 'next';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { Fragment, useCallback, useEffect, useState } from 'react';
@@ -37,15 +36,13 @@ import { Switch } from '~/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { UpdateName } from '~/components/Account/UpdateDetails';
 import { CurrencyPicker } from '~/components/AddExpense/CurrencyPicker';
-import { env } from '~/env';
 import { keepPreviousSearchData, useSearch } from '~/hooks/useSearch';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { deserializeDefaultSplit } from '~/lib/defaultSplit';
 import { isCurrencyCode, parseCurrencyCode } from '~/lib/currency';
-import { db } from '~/server/db';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
-import { customServerSideTranslations } from '~/utils/i18n/server';
+import { getSharedInitialProps } from '~/utils/pageProps';
 import { useCurrencyPreferenceStore } from '~/store/currencyPreferenceStore';
 import { isStringQueryParam } from '~/utils/queryParams';
 
@@ -62,8 +59,23 @@ const BalancePage: NextPageWithUser<{
 
   const groupDetailQuery = api.group.getGroupDetails.useQuery(
     { groupId },
-    { enabled: router.isReady && Boolean(groupId) },
+    {
+      enabled: router.isReady && Boolean(groupId),
+      retry: (failures, error) => 'FORBIDDEN' !== error.data?.code && 3 > failures,
+    },
   );
+  const utils = api.useUtils();
+  // The list that led here already knows the name, so the header does not wait for the details.
+  const groupName =
+    groupDetailQuery.data?.name ??
+    utils.group.getAllGroupsWithBalances.getData()?.find(({ id }) => id === groupId)?.name;
+  const isGroupMissing =
+    null === groupDetailQuery.data || 'FORBIDDEN' === groupDetailQuery.error?.data?.code;
+  useEffect(() => {
+    if (isGroupMissing) {
+      router.replace('/groups').catch(console.error);
+    }
+  }, [isGroupMissing, router]);
   const groupTotalQuery = api.group.getGroupTotals.useQuery(
     { groupId },
     { enabled: router.isReady && Boolean(groupId) },
@@ -181,7 +193,7 @@ const BalancePage: NextPageWithUser<{
             >
               <ChevronLeft className="size-6" />
             </Button>
-            <p className="truncate text-lg font-semibold">{groupDetailQuery.data?.name}</p>
+            <p className="truncate text-lg font-semibold">{groupName}</p>
           </div>
         }
         actions={
@@ -655,29 +667,6 @@ const BalancePage: NextPageWithUser<{
 };
 
 BalancePage.auth = true;
+BalancePage.getInitialProps = getSharedInitialProps;
 
 export default BalancePage;
-
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const group = await db.group.findFirst({
-    where: {
-      id: Number(context.query.groupId),
-    },
-  });
-
-  if (!group) {
-    return {
-      redirect: {
-        destination: '/groups',
-        permanent: false,
-      },
-    };
-  }
-
-  return {
-    props: {
-      ...(await customServerSideTranslations(context.locale, ['common', 'currencies'])),
-      enableSendingInvites: env.ENABLE_SENDING_INVITES,
-    },
-  };
-};

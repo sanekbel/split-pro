@@ -118,7 +118,7 @@
   }
 }
 
-/* The blur sits on a pseudo-element, so it can fade out downwards without fading the title. */
+/* No backdrop blur here: under this opacity it is invisible, yet iOS redraws it on every frame. */
 @utility glass-header {
   &::before {
     content: '';
@@ -128,13 +128,9 @@
     pointer-events: none;
     background: linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--background) 88%, transparent) 55%,
+      color-mix(in oklab, var(--background) 94%, transparent) 65%,
       transparent
     );
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent);
-    mask-image: linear-gradient(to bottom, black 75%, transparent);
   }
 
   @media (prefers-reduced-transparency: reduce) {
@@ -145,13 +141,37 @@
   }
 }
 
+@utility mobile-nav {
+  display: none;
+
+  body:has([data-app-bar]) & {
+    display: flex;
+
+    @media (width >= 64rem) {
+      display: none;
+    }
+  }
+}
+
 @utility nav-indicator {
-  --nav-item-width: calc((100% - 0.75rem) / 5);
-  left: calc(0.375rem + var(--nav-index) * var(--nav-item-width));
-  width: var(--nav-item-width);
+  width: calc((100% - 0.75rem) / 5);
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: nav-indicator 420ms cubic-bezier(0.3, 1.25, 0.5, 1);
+    transition: transform 320ms cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+}
+
+/* Answers a press on the next frame and eases out only on release. */
+@utility pressable {
+  touch-action: manipulation;
+  transition:
+    opacity 200ms ease-out,
+    scale 200ms ease-out;
+
+  &:active {
+    opacity: 0.6;
+    scale: 0.96;
+    transition-duration: 0ms;
   }
 }
 
@@ -168,12 +188,6 @@
       --page-enter-from: -2.5rem;
       animation: page-slide 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-  }
-}
-
-@keyframes nav-indicator {
-  from {
-    transform: translateX(calc((var(--nav-from, var(--nav-index)) - var(--nav-index)) * 100%));
   }
 }
 

@@ -27,3 +27,9 @@ export function proxy(req: NextRequest) {
 
   return undefined;
 }
+
+/* Only paths without a locale need the redirects above. A wider matcher makes the browser ask the
+   server about every navigation before it shows the next page. */
+export const config = {
+  matcher: [{ source: '/default/:path*', locale: false }],
+};

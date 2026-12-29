@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback } from 'react';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
+import { api } from '~/utils/api';
 import { EntityAvatar } from '../ui/avatar';
 import { ConvertibleBalance } from './ConvertibleBalance';
 
@@ -25,8 +26,20 @@ export const BalanceEntry: React.FC<{
     }
   }, []);
 
+  const utils = api.useUtils();
+  // A finger rests about 100 ms before the tap counts, enough to have the data under way.
+  const onPointerDown = useCallback(() => {
+    if ('/groups' === currentRoute) {
+      utils.group.getGroupDetails.prefetch({ groupId: id }).catch(console.error);
+    } else if ('/balances' === currentRoute) {
+      utils.user.getFriend.prefetch({ friendId: id }).catch(console.error);
+      utils.user.getBalancesWithFriend.prefetch({ friendId: id }).catch(console.error);
+    }
+  }, [currentRoute, id, utils]);
+
   return (
     <Link
+      onPointerDown={onPointerDown}
       className="active:bg-accent flex min-h-16 items-center justify-between gap-3 px-4 py-2.5"
       href={`${currentRoute}/${id}`}
     >
