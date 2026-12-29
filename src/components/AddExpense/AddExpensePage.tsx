@@ -1,7 +1,5 @@
 import { TRPCClientError } from '@trpc/client';
-import { HeartHandshakeIcon, Landmark, MessageSquare, RefreshCcwDot, X } from 'lucide-react';
-import { useTranslation } from 'next-i18next';
-import Link from 'next/link';
+import { Landmark, MessageSquare, RefreshCcwDot, Users, Wallet, X } from 'lucide-react';
 import { useRouter } from 'next/router';
 import React, { useCallback } from 'react';
 
@@ -32,6 +30,9 @@ import { isExpression } from '~/utils/expression';
 import { CurrencyConversionIcon } from '../ui/categoryIcons';
 import { useSession } from 'next-auth/react';
 import { isStringQueryParam } from '~/utils/queryParams';
+
+const rowClassName = 'h-13 w-full justify-start gap-3 rounded-none px-4 text-base font-normal';
+const rowIconClassName = 'text-muted-foreground size-5 shrink-0';
 
 export const AddOrEditExpensePage: React.FC<{
   enableSendingInvites: boolean;
@@ -311,222 +312,183 @@ export const AddOrEditExpensePage: React.FC<{
     router.back();
   }, [router]);
 
+  const canSave =
+    !addExpenseMutation.isPending &&
+    Boolean(amount) &&
+    '' !== description &&
+    !isFileUploading &&
+    isExpenseSettled;
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" className="text-primary px-0" onClick={onBackButtonPress}>
-          {t('actions.cancel')}
-        </Button>
-        <div className="text-center">
-          {expenseId ? t('actions.edit_expense') : t('actions.add_expense')}
+      <div className="bg-background/85 sticky top-0 z-20 -mx-4 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <Button
+            variant="ghost"
+            className="text-primary h-11 justify-self-start px-0 text-base font-normal"
+            onClick={onBackButtonPress}
+          >
+            {t('actions.cancel')}
+          </Button>
+          <h1 className="text-base font-semibold">
+            {expenseId ? t('actions.edit_expense') : t('actions.add_expense')}
+          </h1>
+          <Button
+            className="h-11 justify-self-end rounded-full px-5 text-base"
+            loading={addExpenseMutation.isPending || isFileUploading}
+            disabled={!canSave}
+            onClick={addExpense}
+          >
+            {t('actions.save')}
+          </Button>
         </div>
-        <Button
-          variant="ghost"
-          className="text-primary px-0"
-          disabled={
-            addExpenseMutation.isPending ||
-            !amount ||
-            '' === description ||
-            isFileUploading ||
-            !isExpenseSettled
-          }
-          onClick={addExpense}
-        >
-          {t('actions.save')}
-        </Button>{' '}
       </div>
       <UserInput isEditing={Boolean(expenseId)} />
       {showFriends || (1 === participants.length && !group) ? (
         <SelectUserOrGroup enableSendingInvites={enableSendingInvites} />
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-[73px_minmax(0,1fr)] gap-2 sm:mt-10">
-            <CategoryPicker category={category} onCategoryPick={setCategory} />
-            <Input
-              placeholder={t('expense_details.add_expense_details.description_placeholder')}
-              value={description}
-              onChange={handleDescriptionChange}
-              className="text-lg placeholder:text-sm"
-              autoFocus
-            />
-          </div>
-          <div className="grid grid-cols-[73px_minmax(0,1fr)] gap-2">
-            <CurrencyPicker currentCurrency={currency} onCurrencyPick={onCurrencyPick} />
-            <CurrencyInput
-              placeholder={t('expense_details.add_expense_details.amount_placeholder')}
-              currency={currency}
-              strValue={amtStr}
-              allowExpressions
-              allowNegative
-              hideSymbol
-              onValueChange={onUpdateAmount}
-              rightIcon={currencyConversionComponent}
-            />
-          </div>
-          {!expenseId && (
-            <div className="grid h-20 grid-cols-[73px_minmax(0,1fr)] items-start gap-2">
-              <button
-                type="button"
-                className="ring-offset-background flex h-10 w-full items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-hidden"
-                aria-label={t('comments.initial_label')}
-                title={t('comments.initial_label')}
-                aria-expanded={showInitialComment}
-                aria-controls="initial-expense-comment"
-                onClick={() => setShowInitialComment(!showInitialComment)}
-              >
-                <MessageSquare
-                  className={cn(
-                    'size-6',
-                    showInitialComment || initialComment.trim() ? 'text-primary' : 'text-gray-300',
-                  )}
-                />
-              </button>
-              {showInitialComment && (
-                <MultilineInput
-                  id="initial-expense-comment"
-                  aria-label={t('comments.initial_label')}
-                  value={initialComment}
-                  onChange={(event) => setInitialComment(event.target.value)}
-                  maxLength={5000}
-                  placeholder={t('comments.initial_placeholder')}
-                  autoFocus
-                />
-              )}
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <div className="flex items-center gap-3 px-4 py-3">
+              <CurrencyPicker currentCurrency={currency} onCurrencyPick={onCurrencyPick} />
+              <CurrencyInput
+                placeholder="0"
+                aria-label={t('expense_details.add_expense_details.amount_placeholder')}
+                currency={currency}
+                strValue={amtStr}
+                allowExpressions
+                allowNegative
+                hideSymbol
+                onValueChange={onUpdateAmount}
+                rightIcon={currencyConversionComponent}
+                className="h-14 border-0 bg-transparent px-0 text-right text-4xl font-semibold tabular-nums placeholder:text-4xl focus-visible:ring-0 md:text-4xl"
+                autoFocus
+              />
             </div>
-          )}
-          <div className="h-[180px]">
-            {amount && '' !== description ? (
-              <>
-                <div className="flex flex-col items-center justify-center text-sm text-gray-400 sm:mt-4 sm:flex-row">
-                  <p>{t(`ui.expense.${isNegative ? 'received_by' : 'paid_by'}`)}</p>
-                  <PayerSelectionForm>
-                    <Button
-                      variant="ghost"
-                      className="text-primary h-8 max-w-full min-w-0 justify-start px-1.5 py-0 text-base sm:max-w-none"
-                    >
-                      <span className="max-w-full truncate">
-                        {paidBy?.id === currentUser?.id
-                          ? t(`ui.expense.${isNegative ? 'recipient' : 'payer'}.current_user`)
-                          : displayName(paidBy)}
-                      </span>
-                    </Button>
-                  </PayerSelectionForm>
-                  <p>{t('ui.and')} </p>
-                  <SplitExpenseForm>
-                    <Button variant="ghost" className="text-primary h-8 px-1.5 py-0 text-base">
-                      {generateSplitDescription(
-                        splitType,
-                        participants,
-                        splitShares,
-                        paidBy,
-                        currentUser,
-                        isNegative,
-                      )}
-                    </Button>
-                  </SplitExpenseForm>
-                </div>
+            <div className="flex items-center gap-3 px-4 py-2">
+              <CategoryPicker category={category} onCategoryPick={setCategory} />
+              <Input
+                placeholder={t('expense_details.add_expense_details.description_placeholder')}
+                value={description}
+                onChange={handleDescriptionChange}
+                className="border-0 bg-transparent px-0 text-base focus-visible:ring-0 md:text-base"
+              />
+            </div>
+          </div>
 
-                <div className="mt-4 flex items-start justify-between sm:mt-10">
-                  <DateSelector
-                    mode="single"
-                    required
-                    selected={expenseDate}
-                    onSelect={setExpenseDate}
-                  />
-                  <div className="flex items-center gap-4">
-                    <UploadFile />
-                    <Button
-                      className="min-w-[100px]"
-                      size="sm"
-                      loading={addExpenseMutation.isPending || isFileUploading}
-                      disabled={
-                        addExpenseMutation.isPending ||
-                        !amount ||
-                        '' === description ||
-                        isFileUploading ||
-                        !isExpenseSettled
-                      }
-                      onClick={addExpense}
-                    >
-                      {t('actions.save')}
-                    </Button>
-                  </div>
-                </div>
-              </>
-            ) : null}
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <PayerSelectionForm>
+              <Button variant="ghost" className={rowClassName}>
+                <Wallet className={rowIconClassName} />
+                {t(`ui.expense.${isNegative ? 'received_by' : 'paid_by'}`)}
+                <span className="text-primary ml-auto min-w-0 truncate">
+                  {paidBy?.id === currentUser?.id
+                    ? t(`ui.expense.${isNegative ? 'recipient' : 'payer'}.current_user`)
+                    : displayName(paidBy)}
+                </span>
+              </Button>
+            </PayerSelectionForm>
+            <SplitExpenseForm>
+              <Button variant="ghost" className={rowClassName} disabled={!amount}>
+                <Users className={rowIconClassName} />
+                <span className="text-primary min-w-0 truncate first-letter:uppercase">
+                  {generateSplitDescription(
+                    splitType,
+                    participants,
+                    splitShares,
+                    paidBy,
+                    currentUser,
+                    isNegative,
+                  )}
+                </span>
+              </Button>
+            </SplitExpenseForm>
           </div>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 lg:px-0">
-            <div className="justify-self-start">
-              {!recurrence && (
-                <RecurrenceInput>
-                  <Button variant="ghost" size="sm">
-                    <RefreshCcwDot
-                      className={cn(
-                        cronExpression && 'text-primary',
-                        (!amtStr || !description) && 'invisible',
-                        'size-6',
-                      )}
-                    />
-                    <span className="sr-only">{t('recurrence.toggle_options')}</span>
-                  </Button>
-                </RecurrenceInput>
-              )}
-              {expenseId && recurrence && (
-                <EditRecurrenceDialog
-                  recurrenceId={recurrence.id}
-                  currentSchedule={cronExpression || recurrence.schedule}
-                  onScheduleChange={setCronExpression}
-                >
-                  <Button variant="ghost" size="sm">
-                    <RefreshCcwDot className="text-primary size-6" />
-                    <span className="sr-only">{t('recurrence.toggle_options')}</span>
-                  </Button>
-                </EditRecurrenceDialog>
-              )}
+
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <div className="flex min-h-13 items-center justify-between px-4">
+              <DateSelector
+                mode="single"
+                required
+                selected={expenseDate}
+                onSelect={setExpenseDate}
+              />
+              <UploadFile />
             </div>
-            <SponsorUs />
-            <div className="flex gap-2 justify-self-end">
-              <AddBankTransactions bankConnectionEnabled={bankConnectionEnabled}>
+            {!expenseId && (
+              <div>
                 <Button
                   variant="ghost"
-                  className="hover:text-foreground/80 items-center justify-between px-2"
+                  className={rowClassName}
+                  aria-expanded={showInitialComment}
+                  aria-controls="initial-expense-comment"
+                  onClick={() => setShowInitialComment(!showInitialComment)}
                 >
-                  <Landmark
-                    className={cn(transactionId ? 'text-primary' : 'text-white-500', 'h-6 w-6')}
+                  <MessageSquare
+                    className={cn(rowIconClassName, initialComment.trim() && 'text-primary')}
                   />
+                  {t('comments.initial_label')}
                 </Button>
-              </AddBankTransactions>
-              <Button
-                variant="ghost"
-                className={cn('px-2', transactionId ? 'text-red-500' : 'invisible')}
-                disabled={!transactionId}
-                onClick={clearTransaction}
+                {showInitialComment && (
+                  <div className="px-4 pb-4">
+                    <MultilineInput
+                      id="initial-expense-comment"
+                      aria-label={t('comments.initial_label')}
+                      value={initialComment}
+                      onChange={(event) => setInitialComment(event.target.value)}
+                      maxLength={5000}
+                      placeholder={t('comments.initial_placeholder')}
+                      autoFocus
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+            {!recurrence && (
+              <RecurrenceInput>
+                <Button variant="ghost" className={rowClassName}>
+                  <RefreshCcwDot
+                    className={cn(rowIconClassName, cronExpression && 'text-primary')}
+                  />
+                  {t('recurrence.title')}
+                </Button>
+              </RecurrenceInput>
+            )}
+            {expenseId && recurrence && (
+              <EditRecurrenceDialog
+                recurrenceId={recurrence.id}
+                currentSchedule={cronExpression || recurrence.schedule}
+                onScheduleChange={setCronExpression}
               >
-                <X className="h-6 w-6" />
-              </Button>
-            </div>
+                <Button variant="ghost" className={rowClassName}>
+                  <RefreshCcwDot className={cn(rowIconClassName, 'text-primary')} />
+                  {t('recurrence.title')}
+                </Button>
+              </EditRecurrenceDialog>
+            )}
+            {(bankConnectionEnabled || transactionId) && (
+              <div className="flex">
+                <AddBankTransactions bankConnectionEnabled={bankConnectionEnabled}>
+                  <Button variant="ghost" className={rowClassName}>
+                    <Landmark className={cn(rowIconClassName, transactionId && 'text-primary')} />
+                    {t('expense_details.bank_transactions')}
+                  </Button>
+                </AddBankTransactions>
+                {transactionId && (
+                  <Button
+                    variant="ghost"
+                    className="size-13 shrink-0 p-0 text-red-500"
+                    aria-label={t('expense_details.clear')}
+                    onClick={clearTransaction}
+                  >
+                    <X className="size-5" />
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         </>
       )}
-    </div>
-  );
-};
-
-const SponsorUs = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="flex justify-center">
-      <Link href="https://github.com/sponsors/krokosik" target="_blank" className="mx-auto">
-        <Button
-          variant="outline"
-          className="text-md hover:text-foreground/80 justify-between rounded-full border-pink-500"
-        >
-          <div className="flex items-center gap-4">
-            <HeartHandshakeIcon className="h-5 w-5 text-pink-500" />
-            {t('expense_details.add_expense_details.sponsor_us')}
-          </div>
-        </Button>
-      </Link>
     </div>
   );
 };

@@ -35,7 +35,7 @@ const CurrencyPickerInner = ({
 
   const trigger = useMemo(
     () => (
-      <Button variant="outline" className="w-[70px] rounded-lg py-2 text-base">
+      <Button variant="secondary" className="h-11 w-16 shrink-0 rounded-xl text-base">
         {currentCurrency ?? ''}
       </Button>
     ),

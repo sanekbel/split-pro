@@ -42,8 +42,12 @@ const BalancePage: NextPageWithUser = () => {
   const actions = useMemo(
     () => (
       <CreateGroup>
-        <Button variant="ghost" size="icon" aria-label={t('group_details.create_group.title')}>
-          <PlusIcon />
+        <Button
+          variant="ghost"
+          className="-mr-2.5 size-11 p-0"
+          aria-label={t('group_details.create_group.title')}
+        >
+          <PlusIcon className="size-6" />
         </Button>
       </CreateGroup>
     ),
@@ -56,7 +60,7 @@ const BalancePage: NextPageWithUser = () => {
         <title>{t('navigation.groups')}</title>
       </Head>
       <MainLayout title={t('navigation.groups')} actions={actions} loading={groupQuery.isPending}>
-        <div className="mt-7 flex flex-col gap-8 pb-36">
+        <div className="mt-2 flex flex-col gap-4 pb-6">
           {0 === groupQuery.data?.length ? (
             <div className="mt-[30vh] flex flex-col items-center justify-center gap-20">
               <CreateGroup>
@@ -69,24 +73,26 @@ const BalancePage: NextPageWithUser = () => {
           ) : (
             <>
               {/* Active Groups */}
-              {groupQuery.data?.map((g) => (
-                <BalanceEntry
-                  key={g.id}
-                  id={g.id}
-                  entity={g}
-                  balances={transformBalances(g.balances)}
-                />
-              ))}
+              <div className="bg-card divide-y overflow-hidden rounded-2xl">
+                {groupQuery.data?.map((g) => (
+                  <BalanceEntry
+                    key={g.id}
+                    id={g.id}
+                    entity={g}
+                    balances={transformBalances(g.balances)}
+                  />
+                ))}
+              </div>
 
               {/* Archived Groups Accordion */}
               {archivedGroupQuery.data && archivedGroupQuery.data.length > 0 && (
                 <Accordion type="single" collapsible className="w-full">
                   <AccordionItem value="archived-groups">
-                    <AccordionTrigger className="text-left text-sm text-gray-400">
+                    <AccordionTrigger className="text-muted-foreground px-4 text-left text-sm">
                       {t('group_details.group_info.archived')} ({archivedGroupQuery.data.length})
                     </AccordionTrigger>
                     <AccordionContent>
-                      <div className="mt-7 flex flex-col gap-8">
+                      <div className="bg-card divide-y overflow-hidden rounded-2xl">
                         {archivedGroupQuery.data.map((g) => (
                           <BalanceEntry key={g.id} id={g.id} entity={g} />
                         ))}

@@ -35,9 +35,7 @@ function getPaymentString(
     return <div className="text-sm text-gray-400">{t('ui.not_involved')}</div>;
   } else if (isSettlement) {
     return (
-      <div
-        className={`${currentUserId === paidBy ? 'text-emerald-500' : 'text-orange-500'} text-sm`}
-      >
+      <div className="text-muted-foreground text-sm">
         {t(currentUserId === paidBy ? 'activity.you_paid_amount' : 'activity.you_received_amount', {
           amount: toUIString(amount),
         })}
@@ -46,7 +44,7 @@ function getPaymentString(
   } else {
     return (
       <div
-        className={`${(currentUserId === paidBy) !== amount < 0n ? 'text-emerald-500' : 'text-orange-500'} text-sm`}
+        className={`${(currentUserId === paidBy) !== amount < 0n ? 'text-positive' : 'text-negative'} text-sm tabular-nums`}
       >
         {t(
           (currentUserId === paidBy) !== amount < 0n
@@ -72,10 +70,10 @@ const ActivityItem = React.memo(
       <Link
         href={`/expenses/${e.expenseId}`}
         key={e.expenseId}
-        className="group/expense flex gap-2 [contain-intrinsic-size:auto_72px] [content-visibility:auto]"
+        className="group/expense active:bg-accent flex gap-3 px-4 py-3 [contain-intrinsic-size:auto_96px] [content-visibility:auto]"
       >
         <div className="mt-1">
-          <EntityAvatar entity={e.expense.paidByUser} size={30} />
+          <EntityAvatar entity={e.expense.paidByUser} size={36} />
         </div>
         <div>
           {e.expense.deletedByUser ? (
@@ -87,7 +85,7 @@ const ActivityItem = React.memo(
               })}
             </p>
           ) : (
-            <p className="text-gray-300">
+            <p>
               {t(
                 e.expense.paidByUser.id === currentUserId
                   ? e.expense.amount > 0n
@@ -115,7 +113,7 @@ const ActivityItem = React.memo(
             toUIString,
             !!e.expense.deletedBy,
           )}
-          <p className="flex items-center gap-1 text-xs text-gray-500">
+          <p className="text-muted-foreground flex items-center gap-1 text-[13px]">
             {toUIDate(e.expense.expenseDate)}
             {null !== e.expense.recurrenceId && <RecurringExpenseIndicator />}
           </p>
@@ -146,13 +144,13 @@ const ActivityPage: NextPageWithUser = ({ user }) => {
 
   const actions = React.useMemo(
     () => (
-      <Link href="/recurring">
-        <Button variant="ghost" size="sm">
+      <Button variant="ghost" className="-mr-2.5 size-11 p-0" asChild>
+        <Link href="/recurring" aria-label={t('navigation.recurring')}>
           <RefreshCcwDot className="size-6" />
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     ),
-    [],
+    [t],
   );
 
   return (
@@ -173,7 +171,9 @@ const ActivityPage: NextPageWithUser = ({ user }) => {
           {!expensesQuery.isError && !expensesQuery.isPending && !expenseItems.length ? (
             <div className="mt-[30vh] text-center text-gray-400">{t('ui.no_activity')}</div>
           ) : null}
-          <ActivityList items={expenseItems} currentUserId={user.id} />
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <ActivityList items={expenseItems} currentUserId={user.id} />
+          </div>
           <InfiniteScroll
             hasNextPage={expensesQuery.hasNextPage}
             isFetching={expensesQuery.isFetching}

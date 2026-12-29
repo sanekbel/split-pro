@@ -111,6 +111,7 @@ const ImportSpliwisePage: NextPageWithUser = () => {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <MainLayout hideAppBar>
+        <div className="h-[env(safe-area-inset-top)]" />
         <div className="flex items-center justify-between">
           <div className="flex gap-4">
             <Link href="/balances">

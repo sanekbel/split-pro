@@ -28,7 +28,8 @@
   ],
   "theme_color": "#030711",
   "background_color": "#030711",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/balances",
   "display": "standalone",
   "orientation": "portrait",
   "screenshots": [

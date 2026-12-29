@@ -59,8 +59,8 @@ const GroupMyBalance: React.FC<GroupMyBalanceProps> = ({
   );
 
   return (
-    <div className="flex gap-2">
-      <div className="flex flex-col gap-2">
+    <div className="bg-card rounded-2xl p-4">
+      <div className="flex flex-col gap-1">
         <CumulatedBalances entityId={groupId} entityType="group" balances={cumulatedBalances} />
 
         {Object.entries(friendBalances)
@@ -68,7 +68,7 @@ const GroupMyBalance: React.FC<GroupMyBalanceProps> = ({
           .map(([friendId, balances]) => {
             const friend = userMap[+friendId];
             return (
-              <div key={friendId} className="text-sm text-gray-500">
+              <div key={friendId} className="text-muted-foreground text-sm">
                 {Object.entries(balances).map(([currency, amount]) => (
                   <div key={currency}>
                     {t(
@@ -87,7 +87,7 @@ const GroupMyBalance: React.FC<GroupMyBalanceProps> = ({
           })}
 
         {2 < Object.keys(friendBalances).length ? (
-          <div className="text-sm text-gray-500">
+          <div className="text-muted-foreground text-sm">
             {t('balance_summary.more', { count: Object.keys(friendBalances).length - 2 })}
           </div>
         ) : null}

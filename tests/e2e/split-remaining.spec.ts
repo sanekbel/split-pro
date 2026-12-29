@@ -38,7 +38,7 @@ for (const {
   }) => {
     await page.goto(`/en/add?groupId=${scenario.group.id}`);
     await page.getByPlaceholder(/description/i).fill(`${uniqueName} delivery`);
-    await page.getByPlaceholder(/amount/i).fill(amount);
+    await page.getByRole('textbox', { name: /enter amount/i }).fill(amount);
     await page.getByRole('button', { name: /split equally among/i }).click();
     const dialog = page.getByRole('dialog');
     await dialog.locator(`[role="tab"][id$="-${splitType}"]`).click();

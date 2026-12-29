@@ -22,7 +22,7 @@ test('records a two-member expense with exact persisted shares and debt', async 
 }) => {
   await page.goto(`/en/add?groupId=${scenario.group.id}`);
   await page.getByPlaceholder(/description/i).fill(`${uniqueName} expense`);
-  await page.getByPlaceholder(/amount/i).fill('12.34');
+  await page.getByRole('textbox', { name: /enter amount/i }).fill('12.34');
   await page
     .getByRole('button', { name: /^save$/i })
     .last()

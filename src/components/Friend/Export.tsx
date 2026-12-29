@@ -101,13 +101,13 @@ export const Export: React.FC<ExportCSVProps> = ({
 
   return (
     <Button
-      size="sm"
       variant="secondary"
-      responsiveIcon
+      className="size-11 shrink-0 rounded-xl p-0"
+      aria-label={t('actions.export')}
       onClick={exportToCSV}
       disabled={disabled || isExporting}
     >
-      <Download className="h-4 w-4 text-white" size={20} /> {t('actions.export')}
+      <Download className="size-5" />
     </Button>
   );
 };

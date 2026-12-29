@@ -21,8 +21,10 @@ export const getCurrencyHelpers = ({
   const formatter = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: normalizedCurrency,
-    minimumFractionDigits: 0,
+    minimumFractionDigits: decimalDigits,
     maximumFractionDigits: decimalDigits,
+    // Whole amounts stay short (€50), everything else keeps its cents (€21.40, not €21.4).
+    trailingZeroDisplay: 'stripIfInteger',
   });
 
   const currencySymbol =

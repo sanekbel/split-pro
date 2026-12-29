@@ -13,11 +13,14 @@ export const AccountButton: React.FC<React.PropsWithChildren<ButtonProps> & { hr
   <WithLink href={href}>
     <Button
       variant="ghost"
-      className={cn(className, 'text-md hover:text-foreground/80 w-full justify-between px-0')}
+      className={cn(
+        className,
+        'active:bg-accent hover:text-foreground/80 [&_svg]:text-muted-foreground h-13 w-full justify-between rounded-none px-4 text-base font-normal',
+      )}
       {...buttonProps}
     >
       <div className="flex items-center gap-4">{children}</div>
-      <ChevronRight className="h-6 w-6 text-gray-500" />
+      <ChevronRight className="size-5" />
     </Button>
   </WithLink>
 );
@@ -27,7 +30,7 @@ export const WithLink: React.FC<React.PropsWithChildren<{ href?: string }>> = ({
   children,
 }) =>
   href ? (
-    <Link href={href} target={href.startsWith('http') ? '_blank' : undefined}>
+    <Link className="block" href={href} target={href.startsWith('http') ? '_blank' : undefined}>
       {children}
     </Link>
   ) : (

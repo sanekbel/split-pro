@@ -172,18 +172,31 @@ const BalancePage: NextPageWithUser<{
       </Head>
       <MainLayout
         title={
-          <div className="flex items-center">
-            <Button variant="ghost" onClick={() => router.replace(`/groups`)} className="mr-2 p-0">
-              <ChevronLeft className="h-6 w-6" />
+          <div className="flex min-w-0 items-center">
+            <Button
+              variant="ghost"
+              onClick={() => router.replace(`/groups`)}
+              className="-ml-3 size-11 shrink-0 p-0"
+              aria-label={t('actions.back')}
+            >
+              <ChevronLeft className="size-6" />
             </Button>
-            <p className="text-lg">{groupDetailQuery.data?.name}</p>
+            <p className="truncate text-lg font-semibold">{groupDetailQuery.data?.name}</p>
           </div>
         }
         actions={
-          <div className="flex gap-2">
+          <div className="-mr-2.5 flex shrink-0">
             <AppDrawer
               title={t('group_details.group_statistics.title')}
-              trigger={<BarChartHorizontal className="h-6 w-6" />}
+              trigger={
+                <Button
+                  variant="ghost"
+                  className="size-11 p-0"
+                  aria-label={t('group_details.group_statistics.title')}
+                >
+                  <BarChartHorizontal className="size-6" />
+                </Button>
+              }
               className="h-[85vh]"
             >
               <>
@@ -224,7 +237,15 @@ const BalancePage: NextPageWithUser<{
             </AppDrawer>
             <AppDrawer
               title={t('group_details.group_info.title')}
-              trigger={<Info className="h-6 w-6" />}
+              trigger={
+                <Button
+                  variant="ghost"
+                  className="size-11 p-0"
+                  aria-label={t('group_details.group_info.title')}
+                >
+                  <Info className="size-6" />
+                </Button>
+              }
               className="h-[85vh]"
             >
               <>
@@ -530,7 +551,7 @@ const BalancePage: NextPageWithUser<{
           </div>
         ) : (
           <div className="transition-discrete starting:opacity-0">
-            <div className="mb-4">
+            <div className="mb-3">
               {isArchived && (
                 <div className="mb-4 flex justify-center gap-2 overflow-y-auto pb-4">
                   <p>
@@ -547,7 +568,7 @@ const BalancePage: NextPageWithUser<{
               />
             </div>
             <EntityActions
-              className="mb-4 flex justify-center gap-2 overflow-y-auto border-b pb-4"
+              className="mb-4 flex gap-2"
               addExpenseHref={`/add?groupId=${groupId}`}
               addExpenseDisabled={isArchived}
               settleUp={
@@ -574,14 +595,19 @@ const BalancePage: NextPageWithUser<{
                   group={groupDetailQuery.data}
                   enableSendingInvites={enableSendingInvites}
                 >
-                  <Button size="sm" responsiveIcon variant="secondary" disabled={isArchived}>
-                    <UserPlus className="size-4 text-gray-400" /> {t('group_details.add_members')}
+                  <Button
+                    variant="secondary"
+                    className="size-11 shrink-0 rounded-xl p-0"
+                    aria-label={t('group_details.add_members')}
+                    disabled={isArchived}
+                  >
+                    <UserPlus className="size-5" />
                   </Button>
                 </AddMembers>
               }
             />
             <Tabs defaultValue="expenses">
-              <TabsList className="mx-auto grid w-full max-w-96 grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="expenses">{t('group_details.tabs.expenses')}</TabsTrigger>
                 <TabsTrigger value="balances">{t('group_details.tabs.balances')}</TabsTrigger>
               </TabsList>
