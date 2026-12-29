@@ -44,6 +44,7 @@ const AddPage: NextPageWithUser<{
   const initializedGroupIdRef = useRef<number | null>(null);
   const initializedFriendIdRef = useRef<number | null>(null);
   const initializedExpenseIdRef = useRef<string | null>(null);
+  const initializedCurrencyRef = useRef(false);
 
   useEffect(
     () => () => {
@@ -51,6 +52,7 @@ const AddPage: NextPageWithUser<{
       initializedExpenseIdRef.current = null;
       initializedGroupIdRef.current = null;
       initializedFriendIdRef.current = null;
+      initializedCurrencyRef.current = false;
     },
     [resetState],
   );
@@ -74,13 +76,20 @@ const AddPage: NextPageWithUser<{
       obapiProviderId: user.obapiProviderId ?? null,
       bankingId: user.bankingId ?? null,
     });
-    if (router.isReady && !groupId) {
-      const preferredCurrency = user.currency ?? user.defaultCurrency;
-      if (preferredCurrency) {
-        setCurrency(parseCurrencyCode(preferredCurrency));
-      }
+  }, [setCurrentUser, user]);
+
+  useEffect(() => {
+    // `user` changes on every session refresh; only the first value may pick the currency.
+    if (!router.isReady || groupId || expenseId || initializedCurrencyRef.current) {
+      return;
     }
-  }, [setCurrentUser, setCurrency, groupId, router.isReady, user]);
+
+    initializedCurrencyRef.current = true;
+    const preferredCurrency = user.currency ?? user.defaultCurrency;
+    if (preferredCurrency) {
+      setCurrency(parseCurrencyCode(preferredCurrency));
+    }
+  }, [setCurrency, groupId, expenseId, router.isReady, user]);
 
   const parsedGroupId = isStringQueryParam(groupId) ? parseInt(groupId) : Number.NaN;
   const parsedFriendId = isStringQueryParam(friendId) ? parseInt(friendId) : Number.NaN;
