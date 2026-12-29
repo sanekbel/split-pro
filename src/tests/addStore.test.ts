@@ -1470,3 +1470,72 @@ describe('server validation of client splits', () => {
     },
   );
 });
+
+describe('editing a refund', () => {
+  const { actions } = useAddExpenseStore.getState();
+
+  beforeEach(() => {
+    actions.resetState();
+  });
+
+  it.each([
+    { splitType: SplitType.EQUAL, shares: [0n, 1n] },
+    { splitType: SplitType.PERCENTAGE, shares: [7000n, 3000n] },
+    { splitType: SplitType.SHARE, shares: [700n, 300n] },
+    { splitType: SplitType.EXACT, shares: [7000n, 3000n] },
+    { splitType: SplitType.ADJUSTMENT, shares: [2000n, 0n] },
+  ])('keeps the $splitType shares of a negative expense', ({ splitType, shares }) => {
+    const participants = createParticipants([user1, user2]);
+    const created = calculateParticipantSplit({
+      amount: 10000n,
+      participants,
+      splitType,
+      splitShares: createSplitShares(participants, splitType, shares),
+      paidBy: user1,
+      expenseDate: new Date('2024-01-01'),
+      isNegative: true,
+    });
+    const balances = created.participants.map(({ amount }) => amount);
+    const persisted = created.participants.map((p) => ({ ...p, amount: -(p.amount ?? 0n) }));
+
+    actions.setPaidBy(user1);
+    actions.setAmount(-10000n);
+    actions.setParticipants(persisted, splitType);
+
+    const reopened = useAddExpenseStore.getState();
+    expect(reopened.canSplitScreenClosed).toBe(true);
+    expect(reopened.participants.map(({ amount }) => amount)).toEqual(balances);
+    expect(reopened.participants.map(({ id }) => reopened.splitShares[id]?.[splitType])).toEqual(
+      shares,
+    );
+  });
+});
+
+describe('session refresh', () => {
+  const { actions } = useAddExpenseStore.getState();
+
+  beforeEach(() => {
+    useAddExpenseStore.setState({ currentUser: undefined, paidBy: undefined });
+    actions.setCurrentUser(user1);
+    actions.resetState();
+  });
+
+  it('keeps the chosen payer and the calculated split', () => {
+    actions.setParticipants([user1, user2]);
+    actions.setAmount(10000n);
+    actions.setPaidBy(user2);
+    const before = useAddExpenseStore.getState().participants;
+
+    actions.setCurrentUser({ ...user1 });
+
+    const after = useAddExpenseStore.getState();
+    expect(after.paidBy?.id).toBe(user2.id);
+    expect(after.participants).toEqual(before);
+  });
+
+  it('resets the payer when another person signs in', () => {
+    actions.setPaidBy(user2);
+    actions.setCurrentUser(user3);
+    expect(useAddExpenseStore.getState().paidBy?.id).toBe(user3.id);
+  });
+});

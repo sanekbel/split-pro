@@ -189,9 +189,12 @@ export const useAddExpenseStore = create<AddExpenseState>()((set) => ({
           return res;
         }, {});
         if (splitType) {
+          // `state.amount` is absolute, while a negative expense stores its shares negated.
           calculateSplitShareBasedOnAmount(
             state.amount,
-            participants,
+            state.isNegative
+              ? participants.map((p) => ({ ...p, amount: -(p.amount ?? 0n) }))
+              : participants,
             splitType,
             splitShares,
             state.paidBy,
@@ -255,7 +258,11 @@ export const useAddExpenseStore = create<AddExpenseState>()((set) => ({
         if (!splitShares[currentUser.id]) {
           splitShares[currentUser.id] = initSplitShares();
         }
-        return { currentUser, splitShares, paidBy: currentUser, participants };
+        // The session refreshes whenever the app regains focus, so a payer who was already chosen stays.
+        const isSameUser = s.currentUser?.id === currentUser.id;
+        const paidBy =
+          isSameUser && s.paidBy && s.paidBy.id !== currentUser.id ? s.paidBy : currentUser;
+        return { currentUser, splitShares, paidBy, participants };
       }),
     setDescription: (description) => set({ description }),
     setFileUploading: (isFileUploading) => set({ isFileUploading }),
