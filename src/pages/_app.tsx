@@ -12,6 +12,7 @@ import { LoadingSpinner } from '~/components/ui/spinner';
 import { ThemeProvider } from 'next-themes';
 import { CurrencyHelpersProvider } from '~/contexts/CurrencyHelpersContext';
 import { BalanceDateProvider } from '~/contexts/BalanceDateContext';
+import { useNavigationMotion } from '~/hooks/useNavigationMotion';
 import { useAppStore } from '~/store/appStore';
 import { api } from '~/utils/api';
 
@@ -27,6 +28,7 @@ type AppPropsWithAuth = AppProps<{ session: Session | null }> & { Component: Pag
 
 const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWithAuth) => {
   const { t, ready } = useTranslation();
+  useNavigationMotion();
 
   if (!ready) {
     return (

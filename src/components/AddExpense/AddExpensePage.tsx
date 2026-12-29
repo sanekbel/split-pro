@@ -321,7 +321,7 @@ export const AddOrEditExpensePage: React.FC<{
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-background/85 sticky top-0 z-20 -mx-4 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <div className="glass-header sticky top-0 z-20 -mx-4 px-4 pt-[env(safe-area-inset-top)]">
         <div className="grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-2">
           <Button
             variant="ghost"

@@ -11,6 +11,7 @@ import { currencyConversion } from '~/utils/numbers';
 import { isCurrencyCode } from '~/lib/currency';
 import { cn } from '~/lib/utils';
 import { SHOW_ALL_VALUE, useCurrencyPreferenceStore } from '~/store/currencyPreferenceStore';
+import { AnimatedAmount } from '../ui/animated-amount';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -294,7 +295,11 @@ const AmountDisplay: React.FC<{
       <span
         className={cn('tabular-nums', isPositive ? 'text-positive' : 'text-negative', className)}
       >
-        {getCurrencyHelpersCached(currency).toUIString(amount, signed)}
+        <AnimatedAmount
+          key={currency}
+          amount={amount}
+          format={(value) => getCurrencyHelpersCached(currency).toUIString(value, signed)}
+        />
         {hasMore && `+`}
       </span>
     </div>
