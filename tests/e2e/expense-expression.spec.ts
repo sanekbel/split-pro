@@ -9,7 +9,7 @@ test('keeps duplicate decimal input invalid until corrected', async ({
   await page.goto(`/en/add?groupId=${scenario.group.id}`);
   await page.getByPlaceholder(/description/i).fill(`${uniqueName} expression validation`);
 
-  const amountInput = page.getByPlaceholder(/amount/i);
+  const amountInput = page.getByRole('textbox', { name: /enter amount/i });
   const saveButton = page.getByRole('button', { name: 'Save', exact: true }).last();
   await amountInput.focus();
   await page.keyboard.type('1.2.3');
@@ -45,7 +45,7 @@ test('recalculates participant splits when changing currency on an expression', 
 }) => {
   await page.goto(`/en/add?groupId=${scenario.group.id}`);
   await page.getByPlaceholder(/description/i).fill(`${uniqueName} expression currency`);
-  await page.getByPlaceholder(/amount/i).fill('1.99+1.99');
+  await page.getByRole('textbox', { name: /enter amount/i }).fill('1.99+1.99');
 
   await page.getByRole('button', { name: 'USD', exact: true }).click();
   await page.getByPlaceholder('Select currency').fill('JPY');
@@ -77,7 +77,7 @@ test('keeps grouped amounts editable in the expression-enabled input', async ({
   await page.goto(`/en/add?groupId=${scenario.group.id}`);
   await page.getByPlaceholder(/description/i).fill(`${uniqueName} grouped amount`);
 
-  const amountInput = page.getByPlaceholder(/amount/i);
+  const amountInput = page.getByRole('textbox', { name: /enter amount/i });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.evaluate(() => navigator.clipboard.writeText('1,000,000'));
   await amountInput.focus();
