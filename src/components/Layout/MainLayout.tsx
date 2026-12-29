@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
+import { getNavIndex } from '~/hooks/useNavigationMotion';
 import { LoadingSpinner } from '../ui/spinner';
 
 interface MainLayoutProps {
@@ -33,6 +34,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const { t } = useTranslation();
   const router = useRouter();
   const currentPath = router.pathname;
+  const navIndex = getNavIndex(currentPath);
 
   return (
     <div className="bg-background h-full w-full">
@@ -84,7 +86,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           id="mainlayout"
         >
           {title ? (
-            <div className="bg-background/85 sticky top-0 z-20 mb-2 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <div className="glass-header sticky top-0 z-20 mb-2 px-4 pt-[env(safe-area-inset-top)]">
               <div className="flex min-h-14 items-center justify-between gap-2">
                 <div className="text-foreground min-w-0 text-[1.75rem] font-bold tracking-tight">
                   {title}
@@ -95,7 +97,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           ) : (
             !hideAppBar && <div className="h-[env(safe-area-inset-top)]" />
           )}
-          <div className="px-4">
+          <div className="page-enter px-4">
             {loading ? (
               <div className="mt-10 flex justify-center">
                 <LoadingSpinner className="text-primary" />
@@ -109,7 +111,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               'lg:h-0',
               hideAppBar
                 ? 'h-[calc(env(safe-area-inset-bottom)+1rem)]'
-                : 'h-[calc(env(safe-area-inset-bottom)+4.5rem)]',
+                : 'h-[calc(env(safe-area-inset-bottom)+6rem)]',
             )}
           />
         </div>
@@ -117,10 +119,17 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       <nav
         className={clsx(
-          'bg-background/90 fixed bottom-0 z-30 w-full items-center justify-between border-t px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] backdrop-blur-xl lg:hidden',
+          'glass fixed inset-x-4 bottom-[max(calc(env(safe-area-inset-bottom)-0.75rem),0.75rem)] z-30 mx-auto max-w-md items-center rounded-full p-1.5 lg:hidden',
           hideAppBar ? 'hidden' : 'flex',
         )}
       >
+        {0 <= navIndex && (
+          <span
+            aria-hidden
+            className="nav-indicator bg-foreground/10 absolute inset-y-1.5 rounded-full"
+            style={{ ['--nav-index' as string]: navIndex }}
+          />
+        )}
         <NavItem
           title={t?.('navigation.balances') ?? 'Balances'}
           Icon={SolidScaleIcon}
@@ -136,7 +145,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <Link
           href="/add"
           aria-label={t?.('navigation.add') ?? 'Add'}
-          className="flex h-14 flex-1 items-center justify-center"
+          className="relative flex h-13 flex-1 items-center justify-center transition-transform active:scale-95"
         >
           <span className="bg-primary text-primary-foreground flex h-10 w-14 items-center justify-center rounded-full">
             <PlusIcon className="size-6" />
@@ -172,7 +181,9 @@ const NavItem: React.FC<NavItemProps> = ({ title, Icon, link, currentPath }) => 
   return (
     <Link
       href={link}
-      className={clsx('flex h-14 flex-1 flex-col items-center justify-center gap-1')}
+      className={clsx(
+        'relative flex h-13 flex-1 flex-col items-center justify-center gap-1 rounded-full transition-transform active:scale-95',
+      )}
     >
       <Icon className={clsx('size-6', isActive ? 'text-cyan-500' : 'text-muted-foreground')} />
       <span
