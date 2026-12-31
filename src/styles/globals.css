@@ -173,14 +173,14 @@
   }
 }
 
-/* A coloured square for a category or a group; `--tile-h` is its hue. */
+/* A square in the accent colour behind a category icon or a group letter. */
 @utility tile {
-  background: hsl(var(--tile-h) 70% 91%);
-  color: hsl(var(--tile-h) 65% 30%);
+  background: oklch(0.915 0.055 262);
+  color: oklch(0.46 0.19 262);
 
   .dark & {
-    background: hsl(var(--tile-h) 40% 19%);
-    color: hsl(var(--tile-h) 75% 76%);
+    background: oklch(0.33 0.095 262);
+    color: oklch(0.84 0.12 262);
   }
 }
 
@@ -288,81 +288,81 @@
 }
 
 :root {
-  --background: hsl(220 20% 96%);
-  --foreground: hsl(224 71.4% 4.1%);
+  --background: #f2f5fa;
+  --foreground: #0b1220;
 
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(224 71.4% 4.1%);
+  --card: #ffffff;
+  --card-foreground: #0b1220;
 
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(224 71.4% 4.1%);
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
 
-  --primary: hsl(193 82% 31%);
-  --primary-foreground: hsl(0 0% 100%);
+  --primary: #1650d6;
+  --primary-foreground: #ffffff;
 
-  --secondary: hsl(220 14% 91%);
-  --secondary-foreground: hsl(220.9 39.3% 11%);
+  --secondary: #e3e9f3;
+  --secondary-foreground: #0b1220;
 
-  --muted: hsl(220 14% 91%);
-  --muted-foreground: hsl(220 9% 40%);
+  --muted: #e3e9f3;
+  --muted-foreground: #505c72;
 
-  --accent: hsl(220 14% 91%);
-  --accent-foreground: hsl(220.9 39.3% 11%);
+  --accent: #e3e9f3;
+  --accent-foreground: #0b1220;
 
-  --destructive: hsl(0 84.2% 60.2%);
-  --destructive-foreground: hsl(210 20% 98%);
+  --destructive: #cc1f30;
+  --destructive-foreground: #ffffff;
 
-  --border: hsl(220 13% 89%);
-  --input: hsl(220 13% 89%);
-  --ring: hsl(193 82% 31%);
+  --border: #dae2ee;
+  --input: #dae2ee;
+  --ring: #1650d6;
 
   --radius: 0.75rem;
-  --positive: hsl(163 94% 24%);
-  --negative: hsl(17 88% 40%);
-  --sheet: hsl(220 20% 96%);
+  --positive: #007a43;
+  --negative: #cc1f30;
+  --sheet: #f2f5fa;
 }
 
 .dark {
-  --background: hsl(224 71.4% 4.1%);
-  --foreground: hsl(222 2% 83%);
+  --background: #070a10;
+  --foreground: #f2f5fb;
 
-  --card: hsl(222 38% 9.5%);
-  --card-foreground: hsl(210 20% 98%);
+  --card: #131926;
+  --card-foreground: #f2f5fb;
 
-  --popover: hsl(222 38% 11%);
-  --popover-foreground: hsl(210 20% 98%);
+  --popover: #1a2232;
+  --popover-foreground: #f2f5fb;
 
-  --primary: hsl(189 94% 43%);
-  --primary-foreground: hsl(220.9 39.3% 11%);
+  --primary: #5c97ff;
+  --primary-foreground: #041230;
 
-  --secondary: hsl(215 27.9% 16.9%);
-  --secondary-foreground: hsl(210 20% 98%);
+  --secondary: #222b3d;
+  --secondary-foreground: #f2f5fb;
 
-  --muted: hsl(215 27.9% 16.9%);
-  --muted-foreground: hsl(217.9 10.6% 64.9%);
+  --muted: #222b3d;
+  --muted-foreground: #a3aec4;
 
-  --accent: hsl(215 27.9% 16.9%);
-  --accent-foreground: hsl(210 20% 98%);
+  --accent: #222b3d;
+  --accent-foreground: #f2f5fb;
 
-  --destructive: hsl(0 74% 42%);
-  --destructive-foreground: hsl(210 20% 98%);
+  --destructive: #cc1f30;
+  --destructive-foreground: #ffffff;
 
-  --border: hsl(215 27.9% 16.9%);
-  --input: hsl(215 27.9% 16.9%);
-  --ring: hsl(189 94% 43%);
-  --positive: hsl(160 84% 39%);
-  --negative: hsl(25 95% 53%);
-  --sheet: hsl(222 38% 9.5%);
+  --border: #283246;
+  --input: #283246;
+  --ring: #5c97ff;
+  --positive: #35d184;
+  --negative: #ff6b70;
+  --sheet: #0f141f;
 }
 
 /* A sheet lies above the page, so in the dark its surfaces are one step lighter. */
 .dark [data-slot='drawer-content'] {
-  --card: hsl(220 30% 13.5%);
-  --secondary: hsl(217 25% 19%);
-  --muted: hsl(217 25% 19%);
-  --accent: hsl(217 25% 19%);
-  --border: hsl(217 22% 21%);
-  --input: hsl(217 22% 21%);
+  --card: #1b2333;
+  --secondary: #29344a;
+  --muted: #29344a;
+  --accent: #29344a;
+  --border: #2d3850;
+  --input: #2d3850;
 }
 
 @layer base {
@@ -386,6 +386,21 @@ body {
 
 #__next {
   @apply h-full;
+}
+
+/* An installed iOS app draws its content under a status bar with white text and cannot change that
+   per theme, so the light theme puts a dark strip behind the clock. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html.light body::before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 40;
+      height: env(safe-area-inset-top);
+      background: var(--primary);
+    }
+  }
 }
 
 /* iOS gives native date fields their own minimum width and height, so they spill out of the form. */

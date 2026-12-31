@@ -11,7 +11,7 @@ export const ThemeColor: React.FC = () => {
       <meta
         key="theme-color"
         name="theme-color"
-        content={'light' === resolvedTheme ? '#f3f5f7' : '#030711'}
+        content={'light' === resolvedTheme ? '#f2f5fa' : '#070a10'}
       />
     </Head>
   );

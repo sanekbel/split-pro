@@ -8,6 +8,10 @@ import { renderWithProviders } from '~/tests/helpers/render';
 import { createMockRouter } from '~/tests/helpers/router';
 import { MobileNav } from './MobileNav';
 
+jest.mock('~/hooks/useAddExpenseHref', () => ({
+  useAddExpenseHref: () => '/add?groupId=7',
+}));
+
 const expectActive = (name: string) =>
   ['Balances', 'Groups', 'Activity', 'Account'].forEach((link) => {
     const label = screen.getByRole('link', { name: link }).querySelector('span');
@@ -33,4 +37,5 @@ it('marks the tapped section before its page has loaded', () => {
     Router.events.emit('routeChangeError', new Error('Cancelled'), '/activity', { shallow: false });
   });
   expectActive('Groups');
+  expect(screen.getByRole('link', { name: 'Add' })).toHaveAttribute('href', '/add?groupId=7');
 });

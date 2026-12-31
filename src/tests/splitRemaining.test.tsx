@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 
 import { SplitType } from '@prisma/client';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -125,5 +125,73 @@ describe('splitRemainingAmount', () => {
     await user.type(alice!, '61');
     expect(screen.getByText('Remaining -0.99%')).toBeVisible();
     expect(splitRemaining).toBeDisabled();
+  });
+});
+
+describe('SplitExpenseForm options', () => {
+  const openForm = (props: Partial<React.ComponentProps<typeof SplitExpenseForm>> = {}) => {
+    useAddExpenseStore.getState().actions.setSplitScreenOpen(true);
+    renderWithProviders(
+      <SplitExpenseForm {...props}>
+        <button>Split</button>
+      </SplitExpenseForm>,
+    );
+  };
+
+  it('names every option', () => {
+    prepareSplit(3000n, [], SplitType.EQUAL);
+    openForm();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Equally',
+      'Unequally',
+      'Percent',
+      'Shares',
+      'Extras',
+    ]);
+  });
+
+  it('starts shares at one each and steps them, also without currency decimals', async () => {
+    const user = userEvent.setup();
+    const actions = prepareSplit(4000n, [], SplitType.EQUAL);
+    actions.setCurrency('JPY');
+    openForm();
+    await user.click(screen.getByRole('tab', { name: 'Shares' }));
+
+    const values = () =>
+      screen.getAllByRole('spinbutton').map((input) => (input as HTMLInputElement).value);
+    expect(values()).toEqual(['1', '1', '1']);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+
+    await user.click(screen.getAllByRole('button', { name: /\+1$/ })[0]!);
+    expect(values()).toEqual(['2', '1', '1']);
+    expect(screen.getByText(/^1 share = .*1,000$/)).toBeVisible();
+
+    const [first] = screen.getAllByRole('spinbutton');
+    await user.clear(first!);
+    await user.type(first!, '3');
+    const { participants: members, splitShares } = useAddExpenseStore.getState();
+    expect(members.map((p) => splitShares[p.id]?.SHARE)).toEqual([300n, 100n, 100n]);
+  });
+
+  it('shows the equal part next to the extras', async () => {
+    const user = userEvent.setup();
+    const actions = prepareSplit(4000n, [], SplitType.EQUAL);
+    openForm();
+    await user.click(screen.getByRole('tab', { name: 'Extras' }));
+    act(() =>
+      actions.setSplitShare(
+        SplitType.ADJUSTMENT,
+        useAddExpenseStore.getState().participants[1]!.id,
+        1000n,
+      ),
+    );
+    expect(screen.getByText('$10.00 each, plus extras')).toBeVisible();
+    expect(screen.getByText(/^-?\$20\.00$/)).toBeVisible();
+  });
+
+  it('shows no made-up amounts for a default split', () => {
+    prepareSplit(10000n, [], SplitType.EQUAL);
+    openForm({ hideAmounts: true });
+    expect(screen.queryByText(/per person/)).not.toBeInTheDocument();
   });
 });

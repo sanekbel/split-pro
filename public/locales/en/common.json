@@ -106,6 +106,12 @@
       "title": "Submit feedback"
     },
     "support_us": "Sponsor us",
+    "theme": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System",
+      "title": "Theme"
+    },
     "title": "Account",
     "write_review": "Write a review"
   },
@@ -288,30 +294,41 @@
           "owes_you": "{debtor} owes you",
           "you_owe": "You owe {payer}"
         },
+        "split_by_adjustment": "split equally with extras",
+        "split_by_percentage": "split by percentage",
+        "split_by_shares": "split by shares",
         "split_equally": "split equally",
         "split_equally_with_count": "split equally among {count, plural, one {# person} other {# people}}",
         "split_remaining": "Split remaining equally",
         "split_unequally": "split unequally",
+        "title": "How to split",
         "types": {
           "adjustment": {
+            "description": "Split equally, then add what someone owes on top: a dessert or an extra drink.",
+            "equal_part": "{amount} each, plus extras",
             "remaining_to_split_equally": "Remaining to split equally",
-            "title": "Adjustment"
+            "title": "Extras"
           },
           "equal": {
+            "description": "Everyone selected pays the same.",
             "per_person": "per person",
-            "title": "Equal"
+            "title": "Equally"
           },
           "exact": {
+            "description": "Enter the full amount each person owes.",
             "remaining": "Remaining",
-            "title": "Exact"
+            "title": "Unequally"
           },
           "percentage": {
+            "description": "Enter the percentage each person pays.",
             "remaining": "Remaining",
-            "title": "Percentage"
+            "title": "Percent"
           },
           "share": {
+            "description": "Give more shares to whoever pays for more people: 2 for a couple, 1 for a single person.",
+            "per_share": "1 share = {amount}",
             "shares": "Share(s)",
-            "title": "Share",
+            "title": "Shares",
             "total_shares": "Total shares"
           }
         }

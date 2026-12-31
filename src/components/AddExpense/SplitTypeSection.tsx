@@ -1,11 +1,12 @@
 import { SplitType } from '@prisma/client';
 import { clsx } from 'clsx';
 import {
-  BarChart2,
   Check,
-  DollarSign,
+  Divide,
   Equal,
+  EqualNot,
   type LucideIcon,
+  Minus,
   Percent,
   Plus,
   X,
@@ -78,14 +79,25 @@ const PayerRow = ({ p, isPaying }: { p: Participant; isPaying: boolean }) => {
 export const SplitExpenseForm: React.FC<
   PropsWithChildren<{
     allowedSplitTypes?: readonly SplitType[];
+    /** A default split has no expense yet, so there are no amounts to show. */
+    hideAmounts?: boolean;
     onSave?: () => void;
     onOpenChange?: (open: boolean) => void;
     onTriggerClick?: () => void;
   }>
-> = ({ children, allowedSplitTypes, onSave, onOpenChange, onTriggerClick }) => {
+> = ({
+  children,
+  allowedSplitTypes,
+  hideAmounts = false,
+  onSave,
+  onOpenChange,
+  onTriggerClick,
+}) => {
   const { t } = useTranslation();
   const splitType = useAddExpenseStore((s) => s.splitType);
-  const { setSplitType } = useAddExpenseStore((s) => s.actions);
+  const { setSplitType, setSplitShare } = useAddExpenseStore((s) => s.actions);
+  const participants = useAddExpenseStore((s) => s.participants);
+  const splitShares = useAddExpenseStore((s) => s.splitShares);
   const canSplitScreenClosed = useAddExpenseStore((s) => s.canSplitScreenClosed);
   const splitScreenOpen = useAddExpenseStore((s) => s.splitScreenOpen);
 
@@ -99,23 +111,31 @@ export const SplitExpenseForm: React.FC<
     [onOpenChange, setSplitScreenOpen],
   );
 
-  const splitProps = useMemo(() => {
-    const allSplitProps = getSplitProps(t);
-    if (!allowedSplitTypes || 0 === allowedSplitTypes.length) {
-      return allSplitProps;
-    }
-
-    return allSplitProps.filter((props) => allowedSplitTypes.includes(props.splitType));
-  }, [allowedSplitTypes, t]);
+  const splitProps = useMemo(
+    () =>
+      allowedSplitTypes?.length
+        ? SPLIT_OPTIONS.filter((option) => allowedSplitTypes.includes(option.splitType))
+        : SPLIT_OPTIONS,
+    [allowedSplitTypes],
+  );
 
   const onTabChange = useCallback(
     (value: string) => {
       const selectedSplitType = splitProps.find((props) => props.splitType === value)?.splitType;
-      if (selectedSplitType) {
-        setSplitType(selectedSplitType);
+      if (!selectedSplitType) {
+        return;
       }
+
+      // One share each is a valid starting point, unlike none at all.
+      if (
+        SplitType.SHARE === selectedSplitType &&
+        participants.every((p) => !splitShares[p.id]?.[SplitType.SHARE])
+      ) {
+        participants.forEach((p) => setSplitShare(SplitType.SHARE, p.id, ONE_SHARE));
+      }
+      setSplitType(selectedSplitType);
     },
-    [setSplitType, splitProps],
+    [participants, setSplitShare, setSplitType, splitProps, splitShares],
   );
 
   const activeSplitType = splitProps.some((props) => props.splitType === splitType)
@@ -132,9 +152,7 @@ export const SplitExpenseForm: React.FC<
     <AppDrawer
       trigger={children}
       onTriggerClick={onTriggerClick}
-      title={t(
-        `expense_details.add_expense_details.split_type_section.types.${activeSplitType.toLowerCase()}.title`,
-      )}
+      title={t('expense_details.add_expense_details.split_type_section.title')}
       className="h-[85vh] lg:h-[70vh]"
       shouldCloseOnAction
       dismissible={canSplitScreenClosed}
@@ -144,17 +162,26 @@ export const SplitExpenseForm: React.FC<
       open={splitScreenOpen}
       onOpenChange={handleOpenChange}
     >
-      <Tabs value={activeSplitType} className="mx-auto mt-5 w-full" onValueChange={onTabChange}>
-        <TabsList className="w-full justify-between">
+      <Tabs value={activeSplitType} className="mx-auto w-full" onValueChange={onTabChange}>
+        <TabsList className="grid h-auto w-full auto-cols-fr grid-flow-col">
           {splitProps.map(({ splitType: itemSplitType, iconComponent: Icon }) => (
-            <TabsTrigger key={itemSplitType} value={itemSplitType} className="text-xs">
-              <Icon className="h-5 w-5" />
+            <TabsTrigger
+              key={itemSplitType}
+              value={itemSplitType}
+              className="h-13 min-w-0 flex-col gap-1 px-0.5 text-[10px] min-[360px]:text-[11px]"
+            >
+              <Icon className="size-5 shrink-0" aria-hidden />
+              <span className="w-full truncate leading-tight">
+                {t(
+                  `expense_details.add_expense_details.split_type_section.types.${itemSplitType.toLowerCase()}.title`,
+                )}
+              </span>
             </TabsTrigger>
           ))}
         </TabsList>
         {splitProps.map((props) => (
           <TabsContent key={props.splitType} value={props.splitType}>
-            <SplitSection {...props} />
+            <SplitSection {...props} hideAmounts={hideAmounts} />
           </TabsContent>
         ))}
       </Tabs>
@@ -162,95 +189,62 @@ export const SplitExpenseForm: React.FC<
   );
 };
 
-interface SplitSectionPropsBase {
+interface SplitSectionProps {
   splitType: SplitType;
   iconComponent: LucideIcon;
-  prefix: string;
-  isBoolean?: boolean;
-  isCurrency?: boolean;
-  fmtSummartyText: (
-    amount: bigint,
-    totalShares: bigint,
-    toUIString: (val: unknown, signed?: boolean) => string,
-  ) => string;
 }
 
-interface BooleanSplitSectionProps extends SplitSectionPropsBase {
-  isBoolean: true;
-  fmtShareText: null;
-  step: null;
-}
+const ONE_SHARE = 100n;
+const FULL_PERCENTAGE = 10000n;
 
-interface NumericSplitSectionProps extends SplitSectionPropsBase {
-  fmtShareText: (share: bigint) => string;
-  step: number | null;
-}
-
-interface CurrencySplitSectionProps extends SplitSectionPropsBase {
-  isCurrency: true;
-  fmtShareText: (share: bigint, toUIString: (val: unknown) => string) => string;
-  step: number | null;
-}
-
-type SplitSectionProps =
-  | BooleanSplitSectionProps
-  | NumericSplitSectionProps
-  | CurrencySplitSectionProps;
-
-const getSplitProps = (t: TFunction): SplitSectionProps[] => [
-  {
-    splitType: SplitType.EQUAL,
-    iconComponent: Equal,
-    prefix: '',
-    isBoolean: true,
-    fmtSummartyText: (amount, totalShares, toUIString) =>
-      `${toUIString(totalShares > 0 ? amount / totalShares : 0n)} ${t('expense_details.add_expense_details.split_type_section.types.equal.per_person')}`,
-    fmtShareText: null,
-    step: null,
-  },
-  {
-    splitType: SplitType.PERCENTAGE,
-    iconComponent: Percent,
-    prefix: '%',
-    fmtSummartyText: (amount, totalShares) => {
-      const remainingPercentage = 10000n - totalShares;
-      return `${t('expense_details.add_expense_details.split_type_section.types.percentage.remaining')} ${Number(remainingPercentage) / 100}%`;
-    },
-    fmtShareText: (share) => (Number(share) / 100).toString(),
-    step: null,
-  },
-  {
-    splitType: SplitType.EXACT,
-    iconComponent: DollarSign,
-    prefix: '',
-    isCurrency: true,
-    fmtSummartyText: (amount, totalShares, toUIString) =>
-      `${t('expense_details.add_expense_details.split_type_section.types.exact.remaining')} ${toUIString(amount - totalShares, true)}`,
-    fmtShareText: (share, toUIString) => toUIString(share),
-    step: null,
-  },
-  {
-    splitType: SplitType.SHARE,
-    iconComponent: BarChart2,
-    prefix: t('expense_details.add_expense_details.split_type_section.types.share.shares'),
-    fmtSummartyText: (_amount, totalShares) =>
-      `${t('expense_details.add_expense_details.split_type_section.types.share.total_shares')} ${Number(totalShares) / 100}`,
-    fmtShareText: (share) => (Number(share) / 100).toString(),
-    step: 1,
-  },
-  {
-    splitType: SplitType.ADJUSTMENT,
-    iconComponent: Plus,
-    isCurrency: true,
-    prefix: '',
-    fmtSummartyText: (amount, totalShares, toUIString) =>
-      `${t('expense_details.add_expense_details.split_type_section.types.adjustment.remaining_to_split_equally')}: ${toUIString(amount - totalShares, true)}`,
-    fmtShareText: (share, toUIString) => toUIString(share),
-    step: null,
-  },
+const SPLIT_OPTIONS: SplitSectionProps[] = [
+  { splitType: SplitType.EQUAL, iconComponent: Equal },
+  { splitType: SplitType.EXACT, iconComponent: EqualNot },
+  { splitType: SplitType.PERCENTAGE, iconComponent: Percent },
+  { splitType: SplitType.SHARE, iconComponent: Divide },
+  { splitType: SplitType.ADJUSTMENT, iconComponent: Plus },
 ];
 
-const SplitSection: React.FC<SplitSectionProps> = (props) => {
+const isCurrencySplit = (splitType: SplitType) =>
+  SplitType.EXACT === splitType || SplitType.ADJUSTMENT === splitType;
+
+const getSummary = (
+  t: TFunction,
+  splitType: SplitType,
+  amount: bigint,
+  totalShares: bigint,
+  participantCount: number,
+  toUIString: (val: unknown, signed?: boolean) => string,
+): string => {
+  const key = 'expense_details.add_expense_details.split_type_section.types';
+  switch (splitType) {
+    case SplitType.PERCENTAGE:
+      return `${t(`${key}.percentage.remaining`)} ${Number(FULL_PERCENTAGE - totalShares) / 100}%`;
+    case SplitType.EXACT:
+      return `${t(`${key}.exact.remaining`)} ${toUIString(amount - totalShares, true)}`;
+    case SplitType.SHARE:
+      return 0n < totalShares
+        ? t(`${key}.share.per_share`, { amount: toUIString((amount * ONE_SHARE) / totalShares) })
+        : `${t(`${key}.share.total_shares`)} 0`;
+    case SplitType.ADJUSTMENT:
+      return totalShares > amount || 0 === participantCount
+        ? `${t(`${key}.adjustment.remaining_to_split_equally`)}: ${toUIString(amount - totalShares, true)}`
+        : t(`${key}.adjustment.equal_part`, {
+            amount: toUIString((amount - totalShares) / BigInt(participantCount)),
+          });
+    default:
+      return `${toUIString(0n < totalShares ? amount / totalShares : 0n)} ${t(`${key}.equal.per_person`)}`;
+  }
+};
+
+/** Between 0 and 1. */
+const filledPart = (value: bigint, target: bigint) =>
+  0n < target ? Math.min(Number((value * 1000n) / target) / 1000, 1) : 0;
+
+const SplitSection: React.FC<SplitSectionProps & { hideAmounts: boolean }> = ({
+  splitType,
+  hideAmounts,
+}) => {
   const participants = useAddExpenseStore((s) => s.participants);
   const totalShares = useAddExpenseStore((s) =>
     s.participants.reduce(
@@ -270,8 +264,12 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
   const splitShares = useAddExpenseStore((s) => s.splitShares);
   const { setSplitShare, splitRemainingAmount } = useAddExpenseStore((s) => s.actions);
 
-  const { fmtSummartyText, splitType, isBoolean } = props;
-  const splitTarget = SplitType.PERCENTAGE === splitType ? 10000n : amount;
+  const isEqual = SplitType.EQUAL === splitType;
+  const hasTarget = SplitType.EXACT === splitType || SplitType.PERCENTAGE === splitType;
+  const splitTarget = SplitType.PERCENTAGE === splitType ? FULL_PERCENTAGE : amount;
+  // An unfinished split is not a mistake yet: the remainder and the bar already say what is missing.
+  const isUnfinished = hasTarget && totalShares < splitTarget;
+  const isInvalid = !canSplitScreenClosed && !isUnfinished;
 
   const selectAll = useCallback(() => {
     participants.forEach((p) => {
@@ -288,31 +286,49 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
 
   return (
     <div className="mt-4 flex flex-col gap-4">
-      <p
-        className={cn(
-          canSplitScreenClosed ? 'text-foreground text-[17px] font-medium' : 'text-red-500',
-          'wrap-break-words min-h-6 flex-1 text-center',
+      <p className="text-muted-foreground text-center text-[13px] text-balance">
+        {t(
+          `expense_details.add_expense_details.split_type_section.types.${splitType.toLowerCase()}.description`,
         )}
-      >
-        {fmtSummartyText(amount, totalShares, toUIString)}
       </p>
-      {(SplitType.EXACT === splitType || SplitType.PERCENTAGE === splitType) && (
-        <Button
-          type="button"
-          variant="outline"
-          className="mx-auto w-fit"
-          disabled={splitTarget <= totalShares || 0 === participants.length}
-          onClick={splitRemainingAmount}
+      {hideAmounts && !hasTarget ? null : (
+        <p
+          className={cn(
+            isInvalid ? 'text-red-500' : 'text-foreground',
+            'text-center text-xl font-semibold break-words tabular-nums',
+          )}
         >
-          {t('expense_details.add_expense_details.split_type_section.split_remaining')}
-        </Button>
+          {getSummary(t, splitType, amount, totalShares, participants.length, toUIString)}
+        </p>
       )}
-      {!canSplitScreenClosed ? (
+      {hasTarget && (
+        <>
+          <div className="bg-muted h-1.5 overflow-hidden rounded-full" aria-hidden>
+            <div
+              className={cn(
+                'h-full origin-left rounded-full transition-transform duration-200',
+                isInvalid ? 'bg-red-500' : 'bg-primary',
+              )}
+              style={{ transform: `scaleX(${filledPart(totalShares, splitTarget)})` }}
+            />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="mx-auto w-fit"
+            disabled={splitTarget <= totalShares || 0 === participants.length}
+            onClick={splitRemainingAmount}
+          >
+            {t('expense_details.add_expense_details.split_type_section.split_remaining')}
+          </Button>
+        </>
+      )}
+      {isInvalid ? (
         <p role="alert" className="text-center text-xs text-red-500">
           {t('errors.invalid_split')}
         </p>
       ) : null}
-      {isBoolean && (
+      {isEqual && (
         <Button
           variant="outline"
           className="text-muted-foreground mx-auto h-9 w-fit gap-2 rounded-full px-4"
@@ -330,7 +346,8 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
             share={splitShares[p.id]?.[splitType]}
             currency={currency}
             onToggleBoolean={onToggleBoolean}
-            {...props}
+            splitType={splitType}
+            hideAmounts={hideAmounts}
           />
         ))}
       </div>
@@ -338,23 +355,16 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
   );
 };
 
-const ParticipantRow = ({
-  p,
-  prefix,
-  isBoolean,
-  isCurrency,
-  share,
-  currency,
-  onToggleBoolean,
-  splitType,
-  fmtShareText,
-  step,
-}: {
+const ParticipantRow: React.FC<{
   p: Participant;
   share?: bigint;
   currency: CurrencyCode;
   onToggleBoolean: (userId: number) => void;
-} & SplitSectionProps) => {
+  splitType: SplitType;
+  hideAmounts: boolean;
+}> = ({ p, share, currency, onToggleBoolean, splitType, hideAmounts }) => {
+  const isBoolean = SplitType.EQUAL === splitType;
+  const isCurrency = isCurrencySplit(splitType);
   const { setSplitShare } = useAddExpenseStore((s) => s.actions);
   const onClick = useCallback(() => {
     if (isBoolean) {
@@ -363,8 +373,13 @@ const ParticipantRow = ({
   }, [isBoolean, onToggleBoolean, p.id]);
 
   const { getCurrencyHelpersCached } = useTranslationWithUtils();
-  const { toUIString, toSafeBigInt } = getCurrencyHelpersCached(currency);
-  const formattedShare = isCurrency || share ? (fmtShareText?.(share ?? 0n, toUIString) ?? '') : '';
+  const { t, displayName } = useTranslationWithUtils();
+  const { toUIString } = getCurrencyHelpersCached(currency);
+  const formattedShare = isCurrency
+    ? toUIString(share ?? 0n)
+    : share
+      ? (Number(share) / 100).toString()
+      : '';
 
   const [shareStr, setShareStr] = React.useState(formattedShare);
   const [previousShare, setPreviousShare] = React.useState(share);
@@ -376,12 +391,9 @@ const ParticipantRow = ({
 
   const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { value, valueAsNumber } = e.target;
-    const scaledPercentage = valueAsNumber * 100;
-    const nextShare = !Number.isFinite(scaledPercentage)
-      ? 0n
-      : SplitType.PERCENTAGE === splitType
-        ? BigInt(Math.round(Math.abs(scaledPercentage)))
-        : BigMath.abs(toSafeBigInt(valueAsNumber));
+    // Percentages and shares are both kept in hundredths, whatever the currency is.
+    const hundredths = valueAsNumber * 100;
+    const nextShare = Number.isFinite(hundredths) ? BigInt(Math.round(Math.abs(hundredths))) : 0n;
     setShareStr(value);
     setPreviousShare(nextShare);
     setSplitShare(splitType, p.id, nextShare);
@@ -400,52 +412,99 @@ const ParticipantRow = ({
     [p.id, setSplitShare, splitType],
   );
 
+  const stepShare = (delta: bigint) =>
+    setSplitShare(splitType, p.id, BigMath.max((share ?? 0n) + delta, 0n));
+  const name = displayName(p);
+
   return (
     <div
-      key={p.id}
       className={clsx(
         'row-sep flex min-h-15 items-center justify-between gap-2 px-4 py-2',
         isBoolean && 'cursor-pointer',
       )}
       onClick={onClick}
     >
-      <UserAndAmount user={p} currency={currency} />
+      <UserAndAmount user={p} currency={currency} splitType={splitType} hideAmount={hideAmounts} />
       {isBoolean ? (
         0n !== share ? (
           <Check className="text-primary size-5" />
         ) : null
       ) : isCurrency ? (
-        <div className="flex w-32 shrink-0 items-center gap-1">
+        <div className="flex w-32 shrink-0 items-center gap-1.5">
+          {SplitType.ADJUSTMENT === splitType && (
+            <Plus className="text-primary size-4 shrink-0" aria-hidden />
+          )}
           <CurrencyInput
+            aria-label={name}
             strValue={shareStr}
             currency={currency}
             className="bg-secondary border-0 text-right text-base"
             onValueChange={onCurrencyInputValueChange}
           />
         </div>
+      ) : SplitType.SHARE === splitType ? (
+        <div className="bg-secondary flex shrink-0 items-center rounded-xl">
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11 shrink-0 rounded-xl p-0"
+            aria-label={`${name}: −1`}
+            disabled={!share}
+            onClick={() => stepShare(-ONE_SHARE)}
+          >
+            <Minus className="size-4" />
+          </Button>
+          <div className="w-9">
+            <Input
+              aria-label={`${name}: ${t('expense_details.add_expense_details.split_type_section.types.share.title')}`}
+              type="number"
+              value={shareStr}
+              inputMode="decimal"
+              className="border-0 bg-transparent px-0 text-center text-lg font-semibold"
+              placeholder="0"
+              min={0}
+              step={1}
+              onChange={onInputChange}
+            />
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11 shrink-0 rounded-xl p-0"
+            aria-label={`${name}: +1`}
+            onClick={() => stepShare(ONE_SHARE)}
+          >
+            <Plus className="size-4" />
+          </Button>
+        </div>
       ) : (
-        <div className="flex shrink-0 items-center gap-1">
-          <p className="text-xs">{prefix}</p>
+        <div className="flex shrink-0 items-center gap-2">
           <Input
+            aria-label={`${name}: %`}
             type="number"
             value={shareStr}
             inputMode="decimal"
-            className="bg-secondary ml-2 w-20 border-0 text-right text-lg"
+            className="bg-secondary w-20 border-0 text-right text-lg"
             placeholder="0"
             min={0}
-            step={step ?? 0.01}
+            step={0.01}
             onChange={onInputChange}
           />
+          <span className="text-muted-foreground" aria-hidden>
+            %
+          </span>
         </div>
       )}
     </div>
   );
 };
 
-export const UserAndAmount: React.FC<{ user: Participant; currency: CurrencyCode }> = ({
-  user,
-  currency,
-}) => {
+const UserAndAmount: React.FC<{
+  user: Participant;
+  currency: CurrencyCode;
+  splitType: SplitType;
+  hideAmount: boolean;
+}> = ({ user, currency, splitType, hideAmount }) => {
   const canSplitScreenClosed = useAddExpenseStore((s) => s.canSplitScreenClosed);
   const paidBy = useAddExpenseStore((s) => s.paidBy);
   const amount = useAddExpenseStore((s) => s.amount);
@@ -464,9 +523,14 @@ export const UserAndAmount: React.FC<{ user: Participant; currency: CurrencyCode
           {displayName(user, currentUser?.id)}
         </p>
         <p
-          className={cn(canSplitScreenClosed || 'hidden', 'text-muted-foreground truncate text-sm')}
+          className={cn(
+            // With exact amounts it would only repeat the field next to it.
+            (hideAmount || !canSplitScreenClosed || SplitType.EXACT === splitType) && 'hidden',
+            'text-muted-foreground text-sm [overflow-wrap:anywhere] tabular-nums max-[359px]:text-xs max-[359px]:tracking-tight',
+          )}
         >
-          {paidBy && 0n < (shareAmount ?? 0n) ? '-' : ''} {toUIString(shareAmount)}
+          {paidBy && 0n < (shareAmount ?? 0n) ? '-' : ''}
+          {toUIString(shareAmount)}
         </p>
       </div>
     </div>
