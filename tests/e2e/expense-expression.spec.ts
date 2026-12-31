@@ -116,6 +116,9 @@ test.describe('on a touch screen', () => {
     const amountInput = page.getByRole('textbox', { name: /enter amount/i });
     const toggle = page.getByRole('button', { name: 'Type a calculation' });
     await expect(amountInput).toHaveAttribute('inputmode', 'decimal');
+    // The amount is focused on arrival when the group is already known, so leave it first.
+    await expect(amountInput).toBeFocused();
+    await page.getByPlaceholder(/description/i).tap();
     await expect(toggle).toBeHidden();
 
     await amountInput.tap();
