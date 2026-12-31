@@ -22,8 +22,8 @@ import { getNavIndex, usePendingPath } from '~/hooks/useNavigationMotion';
 export const MobileNav: React.FC = () => {
   const { t } = useTranslation();
   const router = useRouter();
-  const addExpenseHref = useAddExpenseHref();
   const pendingPath = usePendingPath();
+  const addExpenseHref = useAddExpenseHref();
   // Marks the tapped section at once instead of when its page is ready.
   const navIndex = getNavIndex(pendingPath ?? router.pathname);
 
@@ -55,7 +55,7 @@ export const MobileNav: React.FC = () => {
         />
         <Link
           href={addExpenseHref}
-          aria-label={t('actions.add_expense')}
+          aria-label={t('navigation.add')}
           className="pressable relative flex h-13 flex-1 items-center justify-center"
         >
           <span className="bg-primary text-primary-foreground flex h-10 w-14 items-center justify-center rounded-full">

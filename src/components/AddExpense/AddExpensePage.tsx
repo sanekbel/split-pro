@@ -393,7 +393,7 @@ export const AddOrEditExpensePage: React.FC<{
                 autoFocus
               />
             </div>
-            <div className="flex items-center gap-3 px-4 py-2">
+            <div className="flex items-center gap-3 px-4 py-3">
               <CategoryPicker category={category} onCategoryPick={setCategory} />
               <Input
                 placeholder={t('expense_details.add_expense_details.description_placeholder')}

@@ -54,6 +54,16 @@ describe('generateSplitDescription', () => {
   });
 
   it.each([
+    [SplitType.EXACT, 'split unequally'],
+    [SplitType.PERCENTAGE, 'split by percentage'],
+    [SplitType.SHARE, 'split by shares'],
+    [SplitType.ADJUSTMENT, 'split equally with extras'],
+  ])('names the %s split', async (splitType, expected) => {
+    const t = await createTranslator();
+    expect(generateSplitDescription(t, splitType, [you, friend], {}, you, you)).toBe(expected);
+  });
+
+  it.each([
     [you, friend, false, 'Stanley owes you'],
     [you, friend, true, 'You owe Stanley'],
     [friend, you, false, 'You owe Stanley'],

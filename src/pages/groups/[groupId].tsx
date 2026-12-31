@@ -332,7 +332,8 @@ const BalancePage: NextPageWithUser<{
                             >
                               <Button
                                 variant="ghost"
-                                className="text-muted-foreground -mr-3 size-11 p-0"
+                                size="icon"
+                                className="text-muted-foreground -mr-3"
                                 aria-label={`${t('ui.delete')}: ${displayName(groupUser.user)}`}
                               >
                                 <UserMinus className="size-5" />

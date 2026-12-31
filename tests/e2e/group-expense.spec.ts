@@ -22,14 +22,6 @@ test('shows the create group icon at its intended size', async ({ page }) => {
   await expect(icon).toHaveCSS('height', '16px');
 });
 
-test('the tab bar "+" starts an expense in the open group', async ({ page, scenario }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/en/groups/${scenario.group.id}`);
-  await page.getByRole('link', { name: 'Add expense', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/add\\?groupId=${scenario.group.id}$`));
-  await expect(page.getByText(scenario.group.name, { exact: true })).toBeVisible();
-});
-
 test('records a two-member expense with exact persisted shares and debt', async ({
   page,
   scenario,

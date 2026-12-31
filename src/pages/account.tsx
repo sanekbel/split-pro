@@ -23,6 +23,7 @@ import { DeleteAccount } from '~/components/Account/DeleteAccount';
 import { LanguagePicker } from '~/components/Account/LanguagePicker';
 import { SubmitFeedback } from '~/components/Account/SubmitFeedback';
 import { SubscribeNotification } from '~/components/Account/SubscribeNotification';
+import { ThemePicker } from '~/components/Account/ThemePicker';
 import { UpdateName } from '~/components/Account/UpdateDetails';
 import MainLayout from '~/components/Layout/MainLayout';
 import { EntityAvatar } from '~/components/ui/avatar';
@@ -122,6 +123,7 @@ const AccountPage: NextPageWithUser<{
                 {t('account.change_language')}
               </AccountButton>
             </LanguagePicker>
+            <ThemePicker />
             <SubscribeNotification />
             <BankConnection
               bankConnectionEnabled={bankConnectionEnabled}

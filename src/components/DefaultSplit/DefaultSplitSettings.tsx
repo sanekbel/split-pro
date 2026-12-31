@@ -78,6 +78,7 @@ export const DefaultSplitSettings: React.FC<DefaultSplitSettingsProps> = ({
   return (
     <SplitExpenseForm
       allowedSplitTypes={DEFAULT_SPLIT_TYPES}
+      hideAmounts
       onSave={onDrawerSave}
       onOpenChange={onOpenChange}
       onTriggerClick={onTriggerClick}
