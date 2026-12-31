@@ -27,9 +27,11 @@ import { SettleUpDrawer } from '../Settlement/SettleUpDrawer';
 type ExpenseDetailsOutput = NonNullable<inferRouterOutputs<ExpenseRouter>['getExpenseDetails']>;
 
 const participantRowClassName =
-  'row-sep text-muted-foreground flex min-h-[4.25rem] flex-wrap items-center gap-x-1.5 gap-y-1 px-4 py-2.5 text-[15px]';
+  'row-sep text-muted-foreground flex min-h-[4.25rem] flex-wrap items-center content-center gap-x-1.5 py-2.5 pr-4 pl-[4.25rem] text-[15px]';
 const participantLinkClassName =
-  'text-foreground mr-1 inline-flex max-w-full min-w-0 items-center gap-3 font-medium';
+  'text-foreground mr-1 inline-flex max-w-full min-w-0 items-center font-medium';
+// Out of the text flow, so that a wrapped amount lines up with the name.
+const participantAvatarClassName = 'absolute top-1/2 left-4 -translate-y-1/2';
 
 interface ExpenseDetailsProps {
   user: NextUser;
@@ -131,7 +133,9 @@ const ExpenseDetails: React.FC<ExpenseDetailsProps> = ({ user, expense }) => {
                   }
                   className={participantLinkClassName}
                 >
-                  <EntityAvatar entity={expense.paidByUser} size={40} />
+                  <span className={participantAvatarClassName}>
+                    <EntityAvatar entity={expense.paidByUser} size={40} />
+                  </span>
                   <span className="min-w-0 truncate">
                     {displayName(expense.paidByUser, user.id)}
                   </span>
@@ -214,7 +218,9 @@ const ExpenseParticipantEntry: React.FC<{
               href={isCurrentUser ? '/balances' : `/balances/${participant.userId}`}
               className={participantLinkClassName}
             >
-              <EntityAvatar entity={participant.user} size={40} />
+              <span className={participantAvatarClassName}>
+                <EntityAvatar entity={participant.user} size={40} />
+              </span>
               <span className="min-w-0 truncate">{displayName(participant.user, userId)}</span>
             </Link>
           ),

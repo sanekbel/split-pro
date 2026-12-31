@@ -95,7 +95,7 @@ const ActivityItem = React.memo(
               })}
             </p>
           ) : (
-            <p className="line-clamp-2 leading-snug">
+            <p className="line-clamp-2 leading-snug [overflow-wrap:anywhere]">
               {t(
                 e.expense.paidByUser.id === currentUserId
                   ? e.expense.amount > 0n

@@ -30,7 +30,7 @@ export const CategoryPicker: React.FC<{
           <h3 className="text-muted-foreground mb-3 text-sm font-medium">
             {t(`categories_list.${categoryName}.name`)}
           </h3>
-          <div className="grid grid-cols-4 gap-x-1 gap-y-3 sm:grid-cols-6">
+          <div className="grid grid-cols-4 gap-x-1 gap-y-3">
             {categoryItems.map((key: string) => (
               <AppDrawerClose key={key} asChild>
                 <Button
@@ -46,7 +46,7 @@ export const CategoryPicker: React.FC<{
                       category === (key === 'other' ? categoryName : key) && 'ring-primary ring-2',
                     )}
                   />
-                  <span className="line-clamp-2 w-full text-[11px] leading-tight text-wrap break-words">
+                  <span className="line-clamp-2 w-full text-[10px] leading-tight text-wrap break-words min-[360px]:text-[11px]">
                     {t(`categories_list.${categoryName}.items.${key}`, { ns: 'categories' })}
                   </span>
                 </Button>

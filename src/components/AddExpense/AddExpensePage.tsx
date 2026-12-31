@@ -43,6 +43,20 @@ import { isStringQueryParam } from '~/utils/queryParams';
 const rowClassName = 'h-13 w-full justify-start gap-3 rounded-none px-4 text-base font-normal';
 const rowIconClassName = 'text-muted-foreground size-5 shrink-0';
 
+/** Steps the amount down as it grows, so that every digit stays in view. */
+const amountFontSize = (value: string) => {
+  if (12 < value.length) {
+    return 'text-lg';
+  }
+  if (9 < value.length) {
+    return 'text-[1.375rem]';
+  }
+  if (7 < value.length) {
+    return 'text-[1.75rem]';
+  }
+  return 5 < value.length ? 'text-[2.25rem]' : 'text-[2.75rem]';
+};
+
 export const AddOrEditExpensePage: React.FC<{
   enableSendingInvites: boolean;
   expenseId?: string;
@@ -311,7 +325,7 @@ export const AddOrEditExpensePage: React.FC<{
         currency={previousCurrency}
         editingTargetCurrency={currency}
       >
-        <Button size="icon" variant="secondary" className="size-8">
+        <Button size="icon" variant="secondary" className="tap-area size-8">
           <CurrencyConversionIcon className="size-4" />
         </Button>
       </CurrencyConversion>
@@ -332,7 +346,7 @@ export const AddOrEditExpensePage: React.FC<{
   return (
     <div className="flex flex-col gap-4">
       <div className="glass-header sticky top-0 z-20 -mx-4 px-4 pt-[env(safe-area-inset-top)]">
-        <div className="grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div className="grid min-h-14 grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(min-content,1fr)] items-center gap-2">
           <Button
             variant="ghost"
             className="text-primary h-11 justify-self-start px-0 text-base font-normal"
@@ -340,11 +354,11 @@ export const AddOrEditExpensePage: React.FC<{
           >
             {t('actions.cancel')}
           </Button>
-          <h1 className="text-base font-semibold">
+          <h1 className="min-w-0 text-center text-base leading-tight font-semibold [overflow-wrap:anywhere] hyphens-auto max-[359px]:text-[15px]">
             {expenseId ? t('actions.edit_expense') : t('actions.add_expense')}
           </h1>
           <Button
-            className="disabled:bg-secondary disabled:text-muted-foreground h-11 justify-self-end rounded-full px-5 text-base disabled:opacity-100"
+            className="disabled:bg-secondary disabled:text-muted-foreground h-11 justify-self-end rounded-full px-5 text-base disabled:opacity-100 max-[359px]:px-3"
             loading={addExpenseMutation.isPending || isFileUploading}
             disabled={!canSave}
             onClick={addExpense}
@@ -371,7 +385,11 @@ export const AddOrEditExpensePage: React.FC<{
                 hideSymbol
                 onValueChange={onUpdateAmount}
                 rightIcon={currencyConversionComponent}
-                className="placeholder:text-muted-foreground/40 h-14 border-0 bg-transparent px-0 text-right text-[2.75rem] font-bold tracking-tight tabular-nums placeholder:text-[2.75rem] focus-visible:ring-0 md:text-[2.75rem]"
+                className={cn(
+                  'placeholder:text-muted-foreground/40 h-14 border-0 bg-transparent pl-0 text-right font-bold tracking-tight tabular-nums placeholder:text-[2.75rem] focus-visible:ring-0',
+                  !currencyConversionComponent && 'pr-0',
+                  amountFontSize(amtStr),
+                )}
                 autoFocus
               />
             </div>
@@ -381,7 +399,7 @@ export const AddOrEditExpensePage: React.FC<{
                 placeholder={t('expense_details.add_expense_details.description_placeholder')}
                 value={description}
                 onChange={handleDescriptionChange}
-                className="border-0 bg-transparent px-0 text-[17px] focus-visible:ring-0 md:text-[17px]"
+                className="border-0 bg-transparent px-0 text-[17px] focus-visible:ring-0"
               />
             </div>
           </div>

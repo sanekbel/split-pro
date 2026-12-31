@@ -297,11 +297,11 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
         </DrawerTrigger>
         <DrawerContent className={className} aria-describedby={undefined}>
           <div className="overflow-auto p-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <div className="mb-4 grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <div className="mb-4 grid min-h-11 grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(min-content,1fr)] items-center gap-2">
               {leftAction ? (
                 <Button
                   variant="ghost"
-                  className="text-primary h-11 justify-self-start px-0 text-base"
+                  className="text-primary h-auto min-h-11 justify-self-start px-0 text-left text-base leading-tight whitespace-normal"
                   onClick={leftActionOnClick}
                   asChild={shouldCloseOnLeftAction ?? shouldCloseOnLeftAction === undefined}
                 >
@@ -314,12 +314,14 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
               ) : (
                 <div className="w-10" />
               )}
-              <DrawerTitle className="text-center text-[17px]">{title}</DrawerTitle>
+              <DrawerTitle className="min-w-0 text-center text-[17px] leading-tight [overflow-wrap:anywhere] hyphens-auto max-[359px]:text-[15px]">
+                {title}
+              </DrawerTitle>
               {actionTitle ? (
                 !shouldCloseOnAction ? (
                   <Button
                     variant="ghost"
-                    className="text-primary h-11 justify-self-end px-0 text-base font-semibold"
+                    className="text-primary h-auto min-h-11 justify-self-end px-0 text-right text-base leading-tight font-semibold whitespace-normal"
                     onClick={actionOnClick}
                     disabled={actionDisabled}
                   >
@@ -328,7 +330,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
                 ) : (
                   <DrawerClose
                     onClick={actionOnClick}
-                    className="text-primary h-11 justify-self-end text-base font-semibold disabled:opacity-50"
+                    className="text-primary min-h-11 justify-self-end text-right text-base leading-tight font-semibold disabled:opacity-50"
                     disabled={actionDisabled}
                   >
                     {actionTitle}

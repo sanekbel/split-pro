@@ -14,10 +14,13 @@ export const SettleUpButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <Button
         ref={ref}
         variant="secondary"
-        className={cn(className, 'h-11 min-w-0 flex-1 gap-2 rounded-xl px-3')}
+        className={cn(
+          className,
+          'h-11 min-w-0 flex-1 gap-2 rounded-xl px-2 leading-tight whitespace-normal',
+        )}
         {...props}
       >
-        <HandCoins className="size-4" /> {t('actions.settle_up')}
+        <HandCoins className="size-4 shrink-0" /> {t('actions.settle_up')}
       </Button>
     );
   },
@@ -40,13 +43,19 @@ export const EntityActions: React.FC<{
   return (
     <div className={className ?? 'mt-3 mb-4 flex gap-2'}>
       {addExpenseDisabled ? (
-        <Button className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-3" disabled>
-          <PlusIcon className="size-4" /> {t('actions.add_expense')}
+        <Button
+          className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-2 leading-tight whitespace-normal"
+          disabled
+        >
+          <PlusIcon className="size-4 shrink-0" /> {t('actions.add_expense')}
         </Button>
       ) : (
-        <Button className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-3" asChild>
+        <Button
+          className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-2 leading-tight whitespace-normal"
+          asChild
+        >
           <Link href={addExpenseHref}>
-            <PlusIcon className="size-4" /> {t('actions.add_expense')}
+            <PlusIcon className="size-4 shrink-0" /> {t('actions.add_expense')}
           </Link>
         </Button>
       )}

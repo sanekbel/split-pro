@@ -47,7 +47,7 @@ export const DeleteFriend: React.FC<{
     >
       <Button variant="ghost" className="h-11 gap-2 text-red-500 hover:text-red-500/90">
         <Trash2 className="size-5" />
-        {t('friend.delete_confirmation.title')}
+        {t('ui.delete')}
       </Button>
     </SimpleConfirmationDialog>
   );

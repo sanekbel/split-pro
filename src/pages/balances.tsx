@@ -165,7 +165,7 @@ const BalanceSummary: React.FC<{
           balances={net}
           signed
           showMultiOption
-          className="flex-wrap text-[2.5rem] leading-tight font-bold tracking-tight"
+          className="flex-wrap text-[min(2.5rem,10vw)] leading-tight font-bold tracking-tight whitespace-nowrap"
           overrideCurrencies={currencies}
           forceShowButton={1 < currencies.length}
         />

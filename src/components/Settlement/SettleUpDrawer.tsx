@@ -531,15 +531,15 @@ export const SettleUpDrawer: React.FC<{
         </div>
 
         {'friend' === context.kind ? (
-          <div className="flex items-center gap-2">
-            <Label htmlFor="settle-up-record-in" className="text-muted-foreground text-sm">
+          <div className="flex w-full items-center justify-center gap-2">
+            <Label htmlFor="settle-up-record-in" className="text-muted-foreground shrink-0 text-sm">
               {t('settlement.record_in')}
             </Label>
             <Select
               value={null === groupId ? NO_GROUP : String(groupId)}
               onValueChange={onRecordInChange}
             >
-              <SelectTrigger id="settle-up-record-in" size="sm" className="min-w-36">
+              <SelectTrigger id="settle-up-record-in" size="sm" className="h-10 max-w-60 min-w-36">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -646,7 +646,7 @@ export const SettleUpDrawer: React.FC<{
                 placeholder={t('settlement.amount')}
                 currency={currency}
                 strValue={amountStr}
-                className="h-13 w-44 text-center text-2xl font-semibold md:text-2xl"
+                className="h-13 w-52 max-w-full px-2 text-center text-2xl font-semibold"
                 onValueChange={onAmountChange}
               />
             </div>
@@ -711,7 +711,11 @@ const PartyColumn: React.FC<{
       <EntityAvatar entity={person} size={52} />
       {selectable ? (
         <Select value={person ? String(person.id) : ''} onValueChange={(v) => onPick(Number(v))}>
-          <SelectTrigger size="sm" aria-label={label} className="w-full justify-center">
+          <SelectTrigger
+            size="sm"
+            aria-label={label}
+            className="h-10 w-full justify-center gap-1 px-2"
+          >
             <SelectValue placeholder={t('settlement.select_person')} />
           </SelectTrigger>
           <SelectContent>

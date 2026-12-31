@@ -415,16 +415,16 @@ const ParticipantRow = ({
           <Check className="text-primary size-5" />
         ) : null
       ) : isCurrency ? (
-        <div className="flex w-1/2 items-center gap-1">
+        <div className="flex w-32 shrink-0 items-center gap-1">
           <CurrencyInput
             strValue={shareStr}
             currency={currency}
-            className="bg-secondary ml-2 border-0 text-right"
+            className="bg-secondary border-0 text-right text-base"
             onValueChange={onCurrencyInputValueChange}
           />
         </div>
       ) : (
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <p className="text-xs">{prefix}</p>
           <Input
             type="number"
@@ -457,15 +457,14 @@ export const UserAndAmount: React.FC<{ user: Participant; currency: CurrencyCode
   const shareAmount = paidBy?.id === user.id ? (user.amount ?? 0n) - amount : user.amount;
 
   return (
-    <div className="flex h-11 min-w-0 flex-1 items-center gap-3">
+    <div className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
       <EntityAvatar entity={user} size={40} />
       <div className="flex min-w-0 flex-col">
-        <p className="truncate">{displayName(user, currentUser?.id)}</p>
+        <p className="line-clamp-2 leading-tight break-words">
+          {displayName(user, currentUser?.id)}
+        </p>
         <p
-          className={cn(
-            canSplitScreenClosed || 'hidden',
-            'text-muted-foreground max-w-18 truncate text-sm',
-          )}
+          className={cn(canSplitScreenClosed || 'hidden', 'text-muted-foreground truncate text-sm')}
         >
           {paidBy && 0n < (shareAmount ?? 0n) ? '-' : ''} {toUIString(shareAmount)}
         </p>
