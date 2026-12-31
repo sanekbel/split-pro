@@ -88,7 +88,7 @@ export const CreateGroup: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const avatarColors = React.useMemo(
-    () => ['#80C7B7', '#D9C27E', '#F4B088', '#FFA5AA', '#9D9DD3'],
+    () => ['#4FD6B8', '#FFD25E', '#FF9F6B', '#FF8FA3', '#8E9BFF'],
     [],
   );
 

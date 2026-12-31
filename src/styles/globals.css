@@ -173,14 +173,14 @@
   }
 }
 
-/* A coloured square for a category or a group; `--tile-h` is its hue. */
+/* A coloured square for a category or a group; `--tile-h` is its OKLCH hue, so all are equally bright. */
 @utility tile {
-  background: hsl(var(--tile-h) 70% 91%);
-  color: hsl(var(--tile-h) 65% 30%);
+  background: oklch(0.94 0.045 var(--tile-h));
+  color: oklch(0.5 0.17 var(--tile-h));
 
   .dark & {
-    background: hsl(var(--tile-h) 40% 19%);
-    color: hsl(var(--tile-h) 75% 76%);
+    background: oklch(0.31 0.075 var(--tile-h));
+    color: oklch(0.83 0.13 var(--tile-h));
   }
 }
 
@@ -288,81 +288,81 @@
 }
 
 :root {
-  --background: hsl(220 20% 96%);
-  --foreground: hsl(224 71.4% 4.1%);
+  --background: #f5f7fa;
+  --foreground: #0c0f14;
 
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(224 71.4% 4.1%);
+  --card: #ffffff;
+  --card-foreground: #0c0f14;
 
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(224 71.4% 4.1%);
+  --popover: #ffffff;
+  --popover-foreground: #0c0f14;
 
-  --primary: hsl(193 82% 31%);
-  --primary-foreground: hsl(0 0% 100%);
+  --primary: #0a5fe3;
+  --primary-foreground: #ffffff;
 
-  --secondary: hsl(220 14% 91%);
-  --secondary-foreground: hsl(220.9 39.3% 11%);
+  --secondary: #e8ecf1;
+  --secondary-foreground: #0c0f14;
 
-  --muted: hsl(220 14% 91%);
-  --muted-foreground: hsl(220 9% 40%);
+  --muted: #e8ecf1;
+  --muted-foreground: #596273;
 
-  --accent: hsl(220 14% 91%);
-  --accent-foreground: hsl(220.9 39.3% 11%);
+  --accent: #e8ecf1;
+  --accent-foreground: #0c0f14;
 
-  --destructive: hsl(0 84.2% 60.2%);
-  --destructive-foreground: hsl(210 20% 98%);
+  --destructive: #d4212f;
+  --destructive-foreground: #ffffff;
 
-  --border: hsl(220 13% 89%);
-  --input: hsl(220 13% 89%);
-  --ring: hsl(193 82% 31%);
+  --border: #e1e6ec;
+  --input: #e1e6ec;
+  --ring: #0a5fe3;
 
   --radius: 0.75rem;
-  --positive: hsl(163 94% 24%);
-  --negative: hsl(17 88% 40%);
-  --sheet: hsl(220 20% 96%);
+  --positive: #008048;
+  --negative: #d4212f;
+  --sheet: #f5f7fa;
 }
 
 .dark {
-  --background: hsl(224 71.4% 4.1%);
-  --foreground: hsl(222 2% 83%);
+  --background: #08090c;
+  --foreground: #f2f4f7;
 
-  --card: hsl(222 38% 9.5%);
-  --card-foreground: hsl(210 20% 98%);
+  --card: #16181d;
+  --card-foreground: #f2f4f7;
 
-  --popover: hsl(222 38% 11%);
-  --popover-foreground: hsl(210 20% 98%);
+  --popover: #1c1f25;
+  --popover-foreground: #f2f4f7;
 
-  --primary: hsl(189 94% 43%);
-  --primary-foreground: hsl(220.9 39.3% 11%);
+  --primary: #4c97ff;
+  --primary-foreground: #04122b;
 
-  --secondary: hsl(215 27.9% 16.9%);
-  --secondary-foreground: hsl(210 20% 98%);
+  --secondary: #262a31;
+  --secondary-foreground: #f2f4f7;
 
-  --muted: hsl(215 27.9% 16.9%);
-  --muted-foreground: hsl(217.9 10.6% 64.9%);
+  --muted: #262a31;
+  --muted-foreground: #a0a6b2;
 
-  --accent: hsl(215 27.9% 16.9%);
-  --accent-foreground: hsl(210 20% 98%);
+  --accent: #262a31;
+  --accent-foreground: #f2f4f7;
 
-  --destructive: hsl(0 74% 42%);
-  --destructive-foreground: hsl(210 20% 98%);
+  --destructive: #d4212f;
+  --destructive-foreground: #ffffff;
 
-  --border: hsl(215 27.9% 16.9%);
-  --input: hsl(215 27.9% 16.9%);
-  --ring: hsl(189 94% 43%);
-  --positive: hsl(160 84% 39%);
-  --negative: hsl(25 95% 53%);
-  --sheet: hsl(222 38% 9.5%);
+  --border: #2a2e36;
+  --input: #2a2e36;
+  --ring: #4c97ff;
+  --positive: #2fd07f;
+  --negative: #ff6b6b;
+  --sheet: #121418;
 }
 
 /* A sheet lies above the page, so in the dark its surfaces are one step lighter. */
 .dark [data-slot='drawer-content'] {
-  --card: hsl(220 30% 13.5%);
-  --secondary: hsl(217 25% 19%);
-  --muted: hsl(217 25% 19%);
-  --accent: hsl(217 25% 19%);
-  --border: hsl(217 22% 21%);
-  --input: hsl(217 22% 21%);
+  --card: #1f2229;
+  --secondary: #2d3139;
+  --muted: #2d3139;
+  --accent: #2d3139;
+  --border: #31353e;
+  --input: #31353e;
 }
 
 @layer base {

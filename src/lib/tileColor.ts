@@ -2,17 +2,17 @@ import type { CSSProperties } from 'react';
 
 import { CATEGORIES } from './category';
 
-// Green and orange stay out: in this app they mean "lent" and "owe".
+// OKLCH hues. Green and red stay out: in this app they mean "lent" and "owe".
 const SECTION_HUES: Partial<Record<string, number>> = {
-  entertainment: 335,
-  food: 42,
-  home: 218,
-  life: 100,
-  travel: 190,
-  utilities: 260,
+  entertainment: 350,
+  food: 70,
+  home: 255,
+  life: 125,
+  travel: 210,
+  utilities: 295,
 };
 
-const GROUP_HUES = [190, 260, 335, 218, 42, 285, 100, 355];
+const GROUP_HUES = [210, 295, 350, 255, 70, 320, 125, 45];
 
 const categoryHues = new Map<string, number>(
   Object.entries(CATEGORIES).flatMap(([section, items]) => {

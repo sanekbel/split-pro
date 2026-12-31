@@ -47,7 +47,7 @@ const AvatarFallback = React.forwardRef<
 ));
 AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName;
 
-const DEFAULT_AVATAR_COLORS = ['#80C7B7', '#D9C27E', '#F4B088', '#FFA5AA', '#9D9DD3'];
+const DEFAULT_AVATAR_COLORS = ['#4FD6B8', '#FFD25E', '#FF9F6B', '#FF8FA3', '#8E9BFF'];
 
 const EntityAvatar: React.FC<{
   entity?: {
