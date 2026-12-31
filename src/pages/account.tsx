@@ -10,7 +10,6 @@ import {
   Languages,
   Star,
 } from 'lucide-react';
-import type { GetServerSideProps } from 'next';
 import { signOut } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import Head from 'next/head';
@@ -27,14 +26,9 @@ import { UpdateName } from '~/components/Account/UpdateDetails';
 import MainLayout from '~/components/Layout/MainLayout';
 import { EntityAvatar } from '~/components/ui/avatar';
 import { Button } from '~/components/ui/button';
-import { env } from '~/env';
-import { customServerSideTranslations } from '~/utils/i18n/server';
+import { getSharedInitialProps } from '~/utils/pageProps';
 import { BankConnection } from '~/components/Account/BankAccount/BankConnection';
 import { bigIntReplacer } from '~/utils/numbers';
-import {
-  isBankConnectionConfigured,
-  whichBankConnectionConfigured,
-} from '~/server/bankTransactionHelper';
 import { useIsPwa } from '~/hooks/useIsPwa';
 import { api } from '~/utils/api';
 import type { NextPageWithUser } from '~/types';
@@ -43,11 +37,11 @@ import { ApiKeys } from '~/components/Account/ApiKeys';
 import { useAppStore } from '~/store/appStore';
 
 const AccountPage: NextPageWithUser<{
-  feedBackPossible: boolean;
+  feedbackPossible: boolean;
   bankConnectionEnabled: boolean;
-  bankConnection: string;
+  bankConnection: string | null;
   maxUploadFileSizeMB: number;
-}> = ({ feedBackPossible, bankConnectionEnabled, bankConnection, maxUploadFileSizeMB }) => {
+}> = ({ feedbackPossible, bankConnectionEnabled, bankConnection, maxUploadFileSizeMB }) => {
   const { t } = useTranslation();
   const router = useRouter();
   const isPwa = useIsPwa();
@@ -182,7 +176,7 @@ const AccountPage: NextPageWithUser<{
             </DebugInfo>
           </div>
           <div className="bg-card divide-y overflow-hidden rounded-2xl">
-            {feedBackPossible && <SubmitFeedback />}
+            {feedbackPossible && <SubmitFeedback />}
             <AccountButton href="https://github.com/oss-apps/split-pro">
               <SiGithub className="size-5" />
               {t('account.star_on_github')}
@@ -213,15 +207,6 @@ const AccountPage: NextPageWithUser<{
 };
 
 AccountPage.auth = true;
-
-export const getServerSideProps: GetServerSideProps = async (context) => ({
-  props: {
-    feedbackPossible: Boolean(env.FEEDBACK_EMAIL),
-    bankConnectionEnabled: isBankConnectionConfigured(),
-    bankConnection: whichBankConnectionConfigured(),
-    ...(await customServerSideTranslations(context.locale, ['common', 'currencies'])),
-    maxUploadFileSizeMB: env.UPLOAD_MAX_FILE_SIZE_MB,
-  },
-});
+AccountPage.getInitialProps = getSharedInitialProps;
 
 export default AccountPage;

@@ -8,12 +8,14 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
+import { MobileNav } from '~/components/Layout/MobileNav';
 import { LoadingSpinner } from '~/components/ui/spinner';
 import { ThemeProvider } from 'next-themes';
 import { CurrencyHelpersProvider } from '~/contexts/CurrencyHelpersContext';
 import { BalanceDateProvider } from '~/contexts/BalanceDateContext';
 import { useNavigationMotion } from '~/hooks/useNavigationMotion';
 import { useAppStore } from '~/store/appStore';
+import { useWarmUp } from '~/hooks/useWarmUp';
 import { api } from '~/utils/api';
 
 import 'react-easy-crop/react-easy-crop.css';
@@ -118,6 +120,8 @@ const Auth: React.FC<{ Page: PageWithAuth; pageProps: AppProps['pageProps'] }> =
   });
   const router = useRouter();
 
+  useWarmUp('authenticated' === status);
+
   const { setWebPushPublicKey } = useAppStore((s) => s.actions);
 
   const { data: webPushPublicKey } = api.user.getWebPushPublicKey.useQuery();
@@ -191,6 +195,7 @@ const Auth: React.FC<{ Page: PageWithAuth; pageProps: AppProps['pageProps'] }> =
   return (
     <BalanceDateProvider enabled={balanceSettings.data?.excludeFutureExpenses ?? false}>
       <Page user={data.user} {...pageProps} />
+      <MobileNav />
     </BalanceDateProvider>
   );
 };

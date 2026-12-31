@@ -1,6 +1,5 @@
 import { SplitType } from '@prisma/client';
 import { ChevronLeftIcon, PencilIcon } from 'lucide-react';
-import { type GetServerSideProps } from 'next';
 import { useTranslation } from 'next-i18next';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -18,7 +17,7 @@ import { Button } from '~/components/ui/button';
 import { extractTemplateExpenseId } from '~/lib/cron';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
-import { customServerSideTranslations } from '~/utils/i18n/server';
+import { getSharedInitialProps } from '~/utils/pageProps';
 import { isStringQueryParam } from '~/utils/queryParams';
 
 const ExpensesPage: NextPageWithUser = ({ user }) => {
@@ -125,11 +124,6 @@ const ExpensesPage: NextPageWithUser = ({ user }) => {
 };
 
 ExpensesPage.auth = true;
-
-export const getServerSideProps: GetServerSideProps = async (context) => ({
-  props: {
-    ...(await customServerSideTranslations(context.locale, ['common'])),
-  },
-});
+ExpensesPage.getInitialProps = getSharedInitialProps;
 
 export default ExpensesPage;

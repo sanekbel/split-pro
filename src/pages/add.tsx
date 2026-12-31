@@ -1,17 +1,14 @@
-import { type GetServerSideProps } from 'next';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useRef } from 'react';
 import { AddOrEditExpensePage } from '~/components/AddExpense/AddExpensePage';
 import MainLayout from '~/components/Layout/MainLayout';
-import { env } from '~/env';
 import { cronFromBackend } from '~/lib/cron';
 import { parseCurrencyCode } from '~/lib/currency';
-import { isBankConnectionConfigured } from '~/server/bankTransactionHelper';
 import { useAddExpenseStore } from '~/store/addStore';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
-import { customServerSideTranslations } from '~/utils/i18n/server';
+import { getSharedInitialProps } from '~/utils/pageProps';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { toast } from 'sonner';
 import { deserializeDefaultSplit } from '~/lib/defaultSplit';
@@ -281,14 +278,6 @@ const AddPage: NextPageWithUser<{
 };
 
 AddPage.auth = true;
+AddPage.getInitialProps = getSharedInitialProps;
 
 export default AddPage;
-
-export const getServerSideProps: GetServerSideProps = async (context) => ({
-  props: {
-    enableSendingInvites: env.ENABLE_SENDING_INVITES,
-    bankConnectionEnabled: isBankConnectionConfigured(),
-    maxUploadFileSizeMB: env.UPLOAD_MAX_FILE_SIZE_MB,
-    ...(await customServerSideTranslations(context.locale, ['common', 'categories', 'currencies'])),
-  },
-});

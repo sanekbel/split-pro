@@ -19,8 +19,7 @@ import { Button } from '~/components/ui/button';
 import { AppDrawer } from '~/components/ui/drawer';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
-import { customServerSideTranslations } from '~/utils/i18n/server';
-import { type GetServerSideProps } from 'next';
+import { getSharedInitialProps } from '~/utils/pageProps';
 import { keepPreviousSearchData, useSearch } from '~/hooks/useSearch';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { CumulatedBalances } from '~/components/Expense/CumulatedBalances';
@@ -270,11 +269,6 @@ const FriendPage: NextPageWithUser = ({ user }) => {
 };
 
 FriendPage.auth = true;
-
-export const getServerSideProps: GetServerSideProps = async (context) => ({
-  props: {
-    ...(await customServerSideTranslations(context.locale, ['common', 'currencies'])),
-  },
-});
+FriendPage.getInitialProps = getSharedInitialProps;
 
 export default FriendPage;

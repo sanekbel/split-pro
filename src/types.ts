@@ -3,7 +3,9 @@ import { type User } from 'next-auth';
 import { z } from 'zod';
 import { type CurrencyCode } from './lib/currency';
 
-export type NextPageWithUser<T = {}> = NextPage<{ user: User } & T> & { auth: boolean };
+export type NextPageWithUser<T = {}> = NextPage<{ user: User } & T, Omit<T, 'user'>> & {
+  auth: boolean;
+};
 
 export type { PushMessage } from './types/notifications';
 
