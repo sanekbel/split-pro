@@ -66,9 +66,9 @@ export const UploadFile: React.FC = () => {
     >
       <span className="sr-only">{t('expense_details.receipt.title')}</span>
       {file || fileKey ? (
-        <ImageUploaded className="text-primary size-6 shrink-0" />
+        <ImageUploaded className="text-primary size-5 shrink-0" />
       ) : (
-        <ImagePlus className="text-muted-foreground size-6 shrink-0" />
+        <ImagePlus className="text-muted-foreground size-5 shrink-0" />
       )}
       <Input
         onChange={handleFileChange}

@@ -56,6 +56,15 @@ export function generateSplitDescription(
   currentUser?: Participant,
   isNegative = false,
 ): string {
+  if (SplitType.PERCENTAGE === splitType) {
+    return t('expense_details.add_expense_details.split_type_section.split_by_percentage');
+  }
+  if (SplitType.SHARE === splitType) {
+    return t('expense_details.add_expense_details.split_type_section.split_by_shares');
+  }
+  if (SplitType.ADJUSTMENT === splitType) {
+    return t('expense_details.add_expense_details.split_type_section.split_by_adjustment');
+  }
   if (SplitType.EQUAL !== splitType) {
     return t('expense_details.add_expense_details.split_type_section.split_unequally');
   }

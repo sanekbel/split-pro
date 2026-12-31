@@ -17,7 +17,7 @@ export const CategoryPicker: React.FC<{
   const trigger = useMemo(
     () => (
       <div className="shrink-0 cursor-pointer">
-        <CategoryTile category={category} className="size-11" />
+        <CategoryTile category={category} className="size-13 rounded-xl" iconClassName="size-6" />
       </div>
     ),
     [category],
