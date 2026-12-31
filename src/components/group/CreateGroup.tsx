@@ -102,7 +102,7 @@ export const CreateGroup: React.FC<{ children: React.ReactNode }> = ({ children 
         leftActionOnClick={handleLeftActionClick}
         title={t('group_details.create_group.title')}
         className="h-[70vh]"
-        actionTitle={t('actions.submit')}
+        actionTitle={t('actions.create')}
         actionOnClick={handleActionClick}
       >
         <div className="w-full">

@@ -14,10 +14,7 @@ export const SettleUpButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <Button
         ref={ref}
         variant="secondary"
-        className={cn(
-          className,
-          'h-11 min-w-0 flex-1 gap-2 rounded-xl px-2 leading-tight whitespace-normal',
-        )}
+        className={cn(className, 'min-w-0 flex-1 gap-2 px-2')}
         {...props}
       >
         <HandCoins className="size-4 shrink-0" /> {t('actions.settle_up')}
@@ -28,39 +25,31 @@ export const SettleUpButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
 SettleUpButton.displayName = 'SettleUpButton';
 
 /**
- * The action row shared by friend and group pages: Add expense first as the primary action,
- * then Settle up, then a page-specific action such as Export or Add members.
+ * The action row shared by friend and group pages. On a phone "Add expense" is the "+" of the tab
+ * bar, which already knows the group or friend, so only Settle up is left here.
  */
 export const EntityActions: React.FC<{
   addExpenseHref: string;
   addExpenseDisabled?: boolean;
   settleUp: React.ReactNode;
-  extra?: React.ReactNode;
-  className?: string;
-}> = ({ addExpenseHref, addExpenseDisabled, settleUp, extra, className }) => {
+}> = ({ addExpenseHref, addExpenseDisabled, settleUp }) => {
   const { t } = useTranslationWithUtils();
+  const addExpense = (
+    <>
+      <PlusIcon className="size-4 shrink-0" /> {t('actions.add_expense')}
+    </>
+  );
 
   return (
-    <div className={className ?? 'mt-3 mb-4 flex gap-2'}>
-      {addExpenseDisabled ? (
-        <Button
-          className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-2 leading-tight whitespace-normal"
-          disabled
-        >
-          <PlusIcon className="size-4 shrink-0" /> {t('actions.add_expense')}
-        </Button>
-      ) : (
-        <Button
-          className="h-11 min-w-0 flex-1 gap-1 rounded-xl px-2 leading-tight whitespace-normal"
-          asChild
-        >
-          <Link href={addExpenseHref}>
-            <PlusIcon className="size-4 shrink-0" /> {t('actions.add_expense')}
-          </Link>
-        </Button>
-      )}
+    <div className="my-4 flex gap-2">
+      <Button
+        className="hidden min-w-0 flex-1 gap-1 px-2 lg:inline-flex"
+        disabled={addExpenseDisabled}
+        asChild={!addExpenseDisabled}
+      >
+        {addExpenseDisabled ? addExpense : <Link href={addExpenseHref}>{addExpense}</Link>}
+      </Button>
       {settleUp}
-      {extra}
     </div>
   );
 };

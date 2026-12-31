@@ -31,7 +31,7 @@ export const RecurrenceInput: React.FC<RecurrenceInputProps> = ({
       title={t('recurrence.title')}
       trigger={children}
       shouldCloseOnAction
-      actionTitle={t('actions.confirm')}
+      actionTitle={t('actions.save')}
       className="h-[70vh]"
       dialogClassName="h-[70vh] grid-rows-[auto_minmax(0,1fr)_auto]"
     >

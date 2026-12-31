@@ -17,6 +17,7 @@
 
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  --color-danger: var(--danger);
   --color-sheet: var(--sheet);
 
   --color-primary: var(--primary);
@@ -85,15 +86,6 @@
   }
   @media (width >= 1400px) {
     max-width: 1400px;
-  }
-}
-
-@utility responsive-icon {
-  @media (width < --theme(--breakpoint-xs)) {
-    font-size: 0;
-    svg {
-      font-size: initial;
-    }
   }
 }
 
@@ -309,7 +301,7 @@
   --accent: hsl(220 14% 91%);
   --accent-foreground: hsl(220.9 39.3% 11%);
 
-  --destructive: hsl(0 84.2% 60.2%);
+  --destructive: hsl(0 74% 42%);
   --destructive-foreground: hsl(210 20% 98%);
 
   --border: hsl(220 13% 89%);
@@ -319,6 +311,8 @@
   --radius: 0.75rem;
   --positive: hsl(163 94% 24%);
   --negative: hsl(17 88% 40%);
+  /* Text of an action that destroys something; `negative` is only for money you owe. */
+  --danger: hsl(0 74% 42%);
   --sheet: hsl(220 20% 96%);
 }
 
@@ -352,6 +346,7 @@
   --ring: hsl(189 94% 43%);
   --positive: hsl(160 84% 39%);
   --negative: hsl(25 95% 53%);
+  --danger: hsl(0 90% 71%);
   --sheet: hsl(222 38% 9.5%);
 }
 

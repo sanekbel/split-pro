@@ -1,5 +1,4 @@
-import { ArrowUpOnSquareIcon } from '@heroicons/react/24/outline';
-import { Download, PlusIcon, Users } from 'lucide-react';
+import { Download, PlusIcon, UserPlus, Users } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -75,17 +74,11 @@ const BalancePage: NextPageWithUser = ({ user }) => {
         title={t('navigation.balances')}
         actions={
           'undefined' !== typeof window && 'share' in window.navigator ? (
-            <Button
-              variant="ghost"
-              className="-mr-2.5 size-11 p-0"
-              aria-label={t('actions.invite')}
-              onClick={shareWithFriends}
-            >
-              <ArrowUpOnSquareIcon className="h-6 w-6" />
+            <Button variant="secondary" size="sm" className="gap-1.5" onClick={shareWithFriends}>
+              <UserPlus className="size-4" />
+              {t('actions.invite')}
             </Button>
-          ) : (
-            <div className="h-6 w-10" />
-          )
+          ) : null
         }
         loading={cumulatedQuery.isPending}
       >
@@ -111,19 +104,20 @@ const BalancePage: NextPageWithUser = ({ user }) => {
 
           {!balanceQuery.isPending && !balanceQuery.data?.balances.length ? (
             <EmptyState icon={Users}>
-              <DownloadAppDrawer>
-                <Button size="lg" variant="secondary" className="w-full">
-                  <Download className="mr-2 h-5 w-5" />
-                  {t('account.download_app')}
-                </Button>
-              </DownloadAppDrawer>
-              {!isPwa && <p>{t('ui.or')}</p>}
-              <Link href="/add">
-                <Button size="lg" className="w-full">
-                  <PlusIcon className="mr-2 h-5 w-5" />
+              <Button size="lg" className="gap-2" asChild>
+                <Link href="/add">
+                  <PlusIcon className="size-5" />
                   {t('actions.add_expense')}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
+              {isPwa ? null : (
+                <DownloadAppDrawer>
+                  <Button variant="ghost" className="text-muted-foreground gap-2">
+                    <Download className="size-5" />
+                    {t('account.download_app')}
+                  </Button>
+                </DownloadAppDrawer>
+              )}
             </EmptyState>
           ) : null}
         </div>

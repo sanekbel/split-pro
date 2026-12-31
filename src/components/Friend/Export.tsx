@@ -4,7 +4,7 @@ import { Download } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '~/components/ui/button';
+import { AccountButton } from '~/components/Account/AccountButton';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 
 interface ExportCSVProps {
@@ -100,14 +100,9 @@ export const Export: React.FC<ExportCSVProps> = ({
   };
 
   return (
-    <Button
-      variant="secondary"
-      className="size-11 shrink-0 rounded-xl p-0"
-      aria-label={t('actions.export')}
-      onClick={exportToCSV}
-      disabled={disabled || isExporting}
-    >
+    <AccountButton hideChevron onClick={exportToCSV} disabled={disabled || isExporting}>
       <Download className="size-5" />
-    </Button>
+      {t('actions.export')}
+    </AccountButton>
   );
 };

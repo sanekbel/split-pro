@@ -339,7 +339,7 @@ describe('SettleUpDrawer', () => {
     const source = screen.getByRole('textbox', { name: 'Amount' });
     await user.clear(source);
     await user.type(source, '25');
-    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Save' })).toBeNull());
 
     const save = await open(user);
@@ -587,15 +587,15 @@ describe('SettleUpDrawer', () => {
       expect(mutateExpense).toHaveBeenCalledTimes(1);
     });
 
-    it('closes the drawer when Back is pressed and nothing is saving', async () => {
+    it('closes the drawer when Cancel is pressed and nothing is saving', async () => {
       const { user } = renderDrawer(friendContext());
       await open(user);
-      await user.click(screen.getByRole('button', { name: 'Back' }));
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     });
 
-    it('keeps the drawer open on Back and Escape while saving, then closes when the save succeeds', async () => {
+    it('keeps the drawer open on Cancel and Escape while saving, then closes when the save succeeds', async () => {
       let resolveSave: () => void = () => undefined;
       mutateExpense.mockReturnValue(
         new Promise<void>((resolve) => {
@@ -608,7 +608,7 @@ describe('SettleUpDrawer', () => {
       await user.click(save);
       await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled());
 
-      await user.click(screen.getByRole('button', { name: 'Back' }));
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       await user.keyboard('{Escape}');
       expect(screen.getByRole('dialog')).toBeInTheDocument();

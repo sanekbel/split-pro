@@ -89,7 +89,7 @@ export const SubmitFeedback: React.FC = () => {
       open={feedbackOpen}
       onOpenChange={setFeedbackOpen}
       onClose={handleClose}
-      leftAction={t('actions.close')}
+      leftAction={t('actions.cancel')}
       title={t('account.submit_feedback_details.title')}
       className="h-[70vh]"
       shouldCloseOnAction={false}

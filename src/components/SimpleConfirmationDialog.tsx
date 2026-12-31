@@ -21,6 +21,8 @@ type SimpleConfirmationDialogProps = {
   hasPermission: boolean;
   onConfirm: () => void | Promise<void>;
   loading: boolean;
+  /** Names the action itself, e.g. "Delete", so the button makes sense without the text above. */
+  confirmLabel?: string;
   children?: React.ReactNode;
 } & VariantProps<typeof buttonVariants> &
   (
@@ -38,6 +40,7 @@ export const SimpleConfirmationDialog: React.FC<SimpleConfirmationDialogProps> =
   onConfirm,
   loading,
   variant,
+  confirmLabel,
   children,
 }) => {
   const { t } = useTranslation();
@@ -66,7 +69,7 @@ export const SimpleConfirmationDialog: React.FC<SimpleConfirmationDialogProps> =
               }}
             >
               <Button type="submit" variant={variant} disabled={loading} loading={loading}>
-                {t('actions.confirm')}
+                {confirmLabel ?? t('actions.confirm')}
               </Button>
             </form>
           )}

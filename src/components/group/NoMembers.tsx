@@ -1,11 +1,12 @@
 import { type Group, type GroupUser } from '@prisma/client';
-import { Share, UserPlus } from 'lucide-react';
+import { Check, Share, UserPlus, Users } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'next-i18next';
 
 import { useInviteLink } from '~/hooks/useInviteLink';
 
 import { Button } from '~/components/ui/button';
+import { EmptyState } from '~/components/ui/empty-state';
 
 import AddMembers from './AddMembers';
 
@@ -20,33 +21,23 @@ const NoMembers: React.FC<NoMembersProps> = ({ group, enableSendingInvites }) =>
   const isArchived = !!group.archivedAt;
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4">
-      <p className="text-muted-foreground mb-4 text-center">
-        {t('group_details.no_members.no_members')}
-      </p>
-
+    <EmptyState icon={Users} text={t('group_details.no_members.no_members')}>
       <AddMembers group={group} enableSendingInvites={enableSendingInvites}>
-        <Button className="w-[200px]" disabled={isArchived}>
-          <UserPlus className="text-primary-foreground" /> {t('group_details.add_members')}
+        <Button size="lg" className="gap-2" disabled={isArchived}>
+          <UserPlus className="size-5" /> {t('group_details.add_members')}
         </Button>
       </AddMembers>
-
-      <p className="text-muted-foreground">{t('ui.or')}</p>
       <Button
-        className="flex w-[200px] items-center gap-2"
+        size="lg"
+        variant="secondary"
+        className="gap-2"
         onClick={() => void shareInviteLink()}
         disabled={isArchived}
       >
-        {!isCopied ? (
-          <>
-            <Share className="h-5 w-5" />
-            {t('group_details.no_members.invite_link')}
-          </>
-        ) : (
-          t('group_details.copied')
-        )}
+        {isCopied ? <Check className="size-5" /> : <Share className="size-5" />}
+        {t(isCopied ? 'group_details.copied' : 'group_details.no_members.invite_link')}
       </Button>
-    </div>
+    </EmptyState>
   );
 };
 

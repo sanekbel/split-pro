@@ -19,7 +19,6 @@ import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Trans, useTranslation } from 'next-i18next';
-import { BackgroundGradient } from '~/components/ui/background-gradient';
 import { Button } from '~/components/ui/button';
 
 import { LanguageSelector } from '~/components/LanguageSelector';
@@ -71,7 +70,7 @@ const Home = () => {
         <div className="mx-auto mt-20 flex w-full items-start justify-center gap-16 px-4 lg:max-w-5xl lg:px-0">
           <div>
             <div className="mb-32 text-center lg:mb-0 lg:h-[70vh] lg:text-left">
-              <h1 className="max-w-3xl text-center text-2xl leading-loose font-semibold text-gray-100 lg:text-left lg:text-5xl lg:leading-16">
+              <h1 className="text-foreground max-w-3xl text-center text-4xl leading-tight font-semibold tracking-tight lg:text-left lg:text-5xl">
                 <Trans
                   t={t}
                   i18nKey="hero.title_rich"
@@ -94,24 +93,17 @@ const Home = () => {
                   }}
                 />
               </h2>
-              <div className="mt-10 flex flex-col gap-6 lg:flex-row">
-                <Link href="/auth/signin" className="mx-auto lg:mx-0">
-                  <Button className="flex w-[200px] items-center gap-2 rounded-full">
-                    {t('hero.add_expense_button')} <ArrowRight size={15} />{' '}
-                  </Button>
-                </Link>
-                <Link
-                  href="https://github.com/oss-apps/split-pro"
-                  target="_blank"
-                  className="mx-auto lg:mx-0"
-                >
-                  <Button
-                    variant="outline"
-                    className="flex w-[200px] items-center gap-2 rounded-full"
-                  >
+              <div className="mt-10 flex flex-col gap-3 lg:flex-row">
+                <Button size="lg" className="mx-auto w-52 gap-2 lg:mx-0" asChild>
+                  <Link href="/auth/signin">
+                    {t('hero.add_expense_button')} <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" className="mx-auto w-52 gap-2 lg:mx-0" asChild>
+                  <Link href="https://github.com/oss-apps/split-pro" target="_blank">
                     <SiGithub className="size-4" /> {t('hero.star_github_button')}
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
               <div className="mt-40" />
             </div>
@@ -272,15 +264,13 @@ const MobileScreenShot = () => {
   const { t } = useTranslation('home');
 
   return (
-    <BackgroundGradient>
-      <Image
-        src="/hero.webp"
-        className="bg-background rounded-[22px] border"
-        width={300}
-        height={550}
-        alt={t('hero.image_alt')}
-      />
-    </BackgroundGradient>
+    <Image
+      src="/hero.webp"
+      className="bg-background rounded-3xl border shadow-lg"
+      width={300}
+      height={550}
+      alt={t('hero.image_alt')}
+    />
   );
 };
 

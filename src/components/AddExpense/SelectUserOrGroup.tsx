@@ -160,7 +160,7 @@ export const SelectUserOrGroup: React.FC<{
 
   if (group) {
     return (
-      <div className="mt-4 text-center text-red-500">
+      <div className="text-danger mt-4 text-center">
         {t('expense_details.add_expense_details.select_user_or_group.only_one_group_time')}
       </div>
     );

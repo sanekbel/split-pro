@@ -1,10 +1,10 @@
-import { expect, test } from './fixtures';
+import { createDatabaseExpense, expect, expenseInput, test } from './fixtures';
 
 test('creates a group through the UI', async ({ page, uniqueName, scenario, db }) => {
   await page.goto('/en/groups');
   await page.getByRole('button', { name: 'Create a group', exact: true }).click();
   await page.getByPlaceholder(/group name/i).fill(`${uniqueName} created`);
-  await page.getByRole('button', { name: /submit/i }).click();
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(page).toHaveURL(/\/groups\/\d+$/);
   await expect(page.getByText(`${uniqueName} created`, { exact: true })).toBeVisible();
   expect(
@@ -18,8 +18,16 @@ test('shows the create group icon at its intended size', async ({ page }) => {
   await page.goto('/en/groups');
   const icon = page.getByRole('button', { name: 'Create a group', exact: true }).locator('svg');
   // Without an explicit size the icon collapses to 0x0 in Safari and stretches in Chromium.
-  await expect(icon).toHaveCSS('width', '24px');
-  await expect(icon).toHaveCSS('height', '24px');
+  await expect(icon).toHaveCSS('width', '16px');
+  await expect(icon).toHaveCSS('height', '16px');
+});
+
+test('the tab bar "+" starts an expense in the open group', async ({ page, scenario }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/en/groups/${scenario.group.id}`);
+  await page.getByRole('link', { name: 'Add expense', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/add\\?groupId=${scenario.group.id}$`));
+  await expect(page.getByText(scenario.group.name, { exact: true })).toBeVisible();
 });
 
 test('records a two-member expense with exact persisted shares and debt', async ({
@@ -57,3 +65,34 @@ test('records a two-member expense with exact persisted shares and debt', async 
     }),
   ).toMatchObject({ amount: 617n, currency: 'USD' });
 });
+
+for (const [device, viewport] of [
+  ['phone', { width: 390, height: 844 }],
+  ['desktop', { width: 1280, height: 800 }],
+] as const) {
+  test(`deletes an expense from the actions menu on a ${device}`, async ({
+    page,
+    scenario,
+    db,
+  }) => {
+    const { id } = await createDatabaseExpense(
+      db,
+      expenseInput(scenario.owner.id, scenario.member.id, { groupId: scenario.group.id }),
+    );
+    await page.setViewportSize(viewport);
+    await page.goto(`/en/groups/${scenario.group.id}`);
+    await page.locator(`a[href*="/expenses/${id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/expenses/${id}$`));
+    await page.getByRole('button', { name: 'Actions', exact: true }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Delete', exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/groups/${scenario.group.id}$`));
+    expect((await db.expense.findUniqueOrThrow({ where: { id } })).deletedAt).not.toBeNull();
+    // The closed layers must not leave the page unclickable.
+    await page.getByRole('button', { name: 'Actions', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Group info', exact: true })).toBeVisible();
+  });
+}

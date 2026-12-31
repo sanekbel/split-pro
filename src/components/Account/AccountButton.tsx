@@ -4,23 +4,29 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '~/lib/utils';
 
-export const AccountButton: React.FC<React.PropsWithChildren<ButtonProps> & { href?: string }> = ({
-  children,
-  href,
-  className,
-  ...buttonProps
-}) => (
+export const AccountButton: React.FC<
+  React.PropsWithChildren<ButtonProps> & {
+    href?: string;
+    /** Set for rows that act on the spot instead of opening something. */
+    hideChevron?: boolean;
+    danger?: boolean;
+  }
+> = ({ children, href, className, hideChevron, danger, ...buttonProps }) => (
   <WithLink href={href}>
     <Button
       variant="ghost"
       className={cn(
+        // First, because a drawer passes its trigger a centred layout that the row must override.
         className,
-        'active:bg-accent hover:text-foreground/80 [&_svg]:text-muted-foreground h-13 w-full justify-between rounded-none px-4 text-base font-normal',
+        'active:bg-accent h-13 w-full justify-between rounded-none px-4 text-base font-normal',
+        danger
+          ? 'text-danger hover:text-danger/80'
+          : 'hover:text-foreground/80 [&_svg]:text-muted-foreground',
       )}
       {...buttonProps}
     >
       <div className="flex items-center gap-4">{children}</div>
-      <ChevronRight className="size-5" />
+      {hideChevron ? null : <ChevronRight className="size-5" />}
     </Button>
   </WithLink>
 );

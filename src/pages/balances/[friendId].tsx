@@ -1,9 +1,10 @@
-import { ChevronLeftIcon, Ellipsis } from 'lucide-react';
+import { ChevronLeftIcon, Split } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
+import { AccountButton } from '~/components/Account/AccountButton';
 import { InfiniteScroll } from '~/components/InfiniteScroll';
 import { SearchInput } from '~/components/SearchInput';
 import { collectPages, flattenPages, nextPageParam } from '~/utils/pagination';
@@ -12,11 +13,11 @@ import { ExpenseList } from '~/components/Expense/ExpenseList';
 import { DeleteFriend } from '~/components/Friend/DeleteFriend';
 import { Export } from '~/components/Friend/Export';
 import { EntityActions, SettleUpButton } from '~/components/Layout/EntityActions';
+import { ActionMenu } from '~/components/Layout/ActionMenu';
 import MainLayout from '~/components/Layout/MainLayout';
 import { SettleUpDrawer } from '~/components/Settlement/SettleUpDrawer';
 import { EntityAvatar } from '~/components/ui/avatar';
 import { Button } from '~/components/ui/button';
-import { AppDrawer } from '~/components/ui/drawer';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
 import { getSharedInitialProps } from '~/utils/pageProps';
@@ -106,62 +107,70 @@ const FriendPage: NextPageWithUser = ({ user }) => {
           </div>
         }
         actions={
-          <div className="flex items-center gap-2">
-            <AppDrawer
-              title={t('balances.user_preferences.title')}
-              trigger={
-                <Button
-                  variant="ghost"
-                  className="-mr-2.5 size-11 p-0"
-                  aria-label={t('balances.user_preferences.title')}
-                  disabled={!friendQuery.data}
-                >
-                  <Ellipsis className="size-6" />
-                </Button>
-              }
-            >
-              {!friendQuery.data ? null : (
-                <div>
-                  <p className="font-semibold">{t('group_details.group_info.default_split')}</p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <DefaultSplitSettings
-                      participants={[
+          <ActionMenu
+            className="-mr-2.5"
+            title={displayName(friendQuery.data)}
+            disabled={!friendQuery.data}
+          >
+            {!friendQuery.data ? null : (
+              <>
+                <Export
+                  loadExpenses={() =>
+                    collectPages((cursor) =>
+                      utils.client.expense.getExpensesWithFriend.query({
+                        friendId: parsedFriendId,
+                        cursor,
+                      }),
+                    )
+                  }
+                  fileName={`expenses_with_${displayName(friendQuery.data)}`}
+                  currentUserId={user.id}
+                  friendName={displayName(friendQuery.data) ?? ''}
+                  friendId={friendQuery.data?.id ?? ''}
+                  // Export covers the full history, so an empty search result must not disable it.
+                  disabled={!search && 0 === expenseItems.length}
+                />
+                <div className="flex">
+                  <DefaultSplitSettings
+                    participants={[
+                      {
+                        id: user.id,
+                        deletedAt: null,
+                        name: user.name ?? null,
+                        email: user.email ?? null,
+                        image: user.image ?? null,
+                      },
+                      friendQuery.data,
+                    ]}
+                    defaultSplit={friendQuery.data.defaultSplit}
+                    onSave={(defaultSplit) => {
+                      upsertFriendDefaultSplitMutation.mutate(
                         {
-                          id: user.id,
-                          deletedAt: null,
-                          name: user.name ?? null,
-                          email: user.email ?? null,
-                          image: user.image ?? null,
+                          friendId: friendQuery.data!.id,
+                          defaultSplit,
                         },
-                        friendQuery.data,
-                      ]}
-                      defaultSplit={friendQuery.data.defaultSplit}
-                      triggerLabel={t('group_details.group_info.configure_default_split')}
-                      onSave={(defaultSplit) => {
-                        upsertFriendDefaultSplitMutation.mutate(
-                          {
-                            friendId: friendQuery.data!.id,
-                            defaultSplit,
+                        {
+                          onSuccess: () => {
+                            toast.success(t('balances.default_split.updated'));
+                            void friendQuery.refetch();
                           },
-                          {
-                            onSuccess: () => {
-                              toast.success(t('balances.default_split.updated'));
-                              void friendQuery.refetch();
-                            },
-                            onError: () => {
-                              toast.error(t('errors.setting_update_failed'));
-                            },
+                          onError: () => {
+                            toast.error(t('errors.setting_update_failed'));
                           },
-                        );
-                      }}
-                    />
+                        },
+                      );
+                    }}
+                  >
+                    <AccountButton>
+                      <Split className="size-5" />
+                      {t('group_details.group_info.default_split')}
+                    </AccountButton>
+                  </DefaultSplitSettings>
+                  {deserializeDefaultSplit(friendQuery.data.defaultSplit) ? (
                     <Button
-                      size="sm"
                       variant="ghost"
-                      disabled={
-                        !deserializeDefaultSplit(friendQuery.data.defaultSplit) ||
-                        clearFriendDefaultSplitMutation.isPending
-                      }
+                      className="h-13 rounded-none"
+                      disabled={clearFriendDefaultSplitMutation.isPending}
                       onClick={() => {
                         clearFriendDefaultSplitMutation.mutate(
                           { friendId: friendQuery.data!.id },
@@ -179,28 +188,12 @@ const FriendPage: NextPageWithUser = ({ user }) => {
                     >
                       {t('expense_details.clear')}
                     </Button>
-                  </div>
-                  <div className="mt-6 border-t pt-2">
-                    <DeleteFriend
-                      friendId={parsedFriendId}
-                      disabled={!(0 === balances.data?.length)}
-                    />
-                  </div>
+                  ) : null}
                 </div>
-              )}
-            </AppDrawer>
-          </div>
-        }
-        header={
-          <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Link href="/balances">
-                <ChevronLeftIcon className="mr-1 h-6 w-6" />
-              </Link>
-              <EntityAvatar entity={friendQuery.data} size={25} />
-              {displayName(friendQuery.data)}
-            </div>
-          </div>
+                <DeleteFriend friendId={parsedFriendId} disabled={!(0 === balances.data?.length)} />
+              </>
+            )}
+          </ActionMenu>
         }
         loading={balances.isPending || expenses.isPending || friendQuery.isPending}
       >
@@ -220,24 +213,6 @@ const FriendPage: NextPageWithUser = ({ user }) => {
                     sharedGroups,
                   }}
                   trigger={<SettleUpButton disabled={!balances.data} />}
-                />
-              }
-              extra={
-                <Export
-                  loadExpenses={() =>
-                    collectPages((cursor) =>
-                      utils.client.expense.getExpensesWithFriend.query({
-                        friendId: parsedFriendId,
-                        cursor,
-                      }),
-                    )
-                  }
-                  fileName={`expenses_with_${displayName(friendQuery.data)}`}
-                  currentUserId={user.id}
-                  friendName={displayName(friendQuery.data) ?? ''}
-                  friendId={friendQuery.data?.id ?? ''}
-                  // Export covers the full history, so an empty search result must not disable it.
-                  disabled={!search && 0 === expenseItems.length}
                 />
               }
             />

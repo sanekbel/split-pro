@@ -5,6 +5,9 @@ import React from 'react';
 
 import { renderWithProviders } from '~/tests/helpers/render';
 import { createMockRouter } from '~/tests/helpers/router';
+
+jest.mock('~/hooks/useAddExpenseHref', () => ({ useAddExpenseHref: () => '/add' }));
+
 import MainLayout from './MainLayout';
 
 it('marks the active navigation section for nested routes', () => {

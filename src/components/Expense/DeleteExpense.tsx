@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { extractTemplateExpenseId } from '~/lib/recurrenceJob';
 import { api } from '~/utils/api';
 
-import { Button } from '../ui/button';
+import { AccountButton } from '../Account/AccountButton';
 import { SimpleConfirmationDialog } from '../SimpleConfirmationDialog';
 
 interface DeleteExpenseProps {
@@ -75,14 +75,12 @@ export const DeleteExpense: React.FC<DeleteExpenseProps> = ({ expenseId, recurre
       onConfirm={onDeleteExpense}
       loading={deleteExpenseMutation.isPending}
       variant="destructive"
+      confirmLabel={t('ui.delete')}
     >
-      <Button
-        variant="ghost"
-        className="size-11 p-0"
-        aria-label={t('expense_details.delete_expense_details.title')}
-      >
-        <Trash2 className="size-5 text-red-500" />
-      </Button>
+      <AccountButton hideChevron danger>
+        <Trash2 className="size-5" />
+        {t('ui.delete')}
+      </AccountButton>
     </SimpleConfirmationDialog>
   );
 };

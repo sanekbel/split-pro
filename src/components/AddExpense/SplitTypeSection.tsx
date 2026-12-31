@@ -290,7 +290,7 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
     <div className="mt-4 flex flex-col gap-4">
       <p
         className={cn(
-          canSplitScreenClosed ? 'text-foreground text-[17px] font-medium' : 'text-red-500',
+          canSplitScreenClosed ? 'text-foreground text-[17px] font-medium' : 'text-danger',
           'wrap-break-words min-h-6 flex-1 text-center',
         )}
       >
@@ -308,18 +308,14 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
         </Button>
       )}
       {!canSplitScreenClosed ? (
-        <p role="alert" className="text-center text-xs text-red-500">
+        <p role="alert" className="text-danger text-center text-xs">
           {t('errors.invalid_split')}
         </p>
       ) : null}
       {isBoolean && (
-        <Button
-          variant="outline"
-          className="text-muted-foreground mx-auto h-9 w-fit gap-2 rounded-full px-4"
-          onClick={selectAll}
-        >
+        <Button variant="outline" size="sm" className="mx-auto w-fit gap-2" onClick={selectAll}>
           {allSelected ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-          <span className="text-sm">{t('actors.all')}</span>
+          {t('actors.all')}
         </Button>
       )}
       <div className="bg-card overflow-hidden rounded-2xl">

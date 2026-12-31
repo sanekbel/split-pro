@@ -192,8 +192,9 @@ export const ConvertibleBalance: React.FC<ConvertibleBalanceProps> = ({
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t('ui.select_currency')}
             className={cn(
-              'h-6 w-6',
+              'size-6',
               (totalConvertedAmount ?? 0n) > 0n && 'text-positive',
               (totalConvertedAmount ?? 0n) < 0n && 'text-negative',
             )}

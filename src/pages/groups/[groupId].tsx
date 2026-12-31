@@ -13,6 +13,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { AccountButton } from '~/components/Account/AccountButton';
 import { InfiniteScroll } from '~/components/InfiniteScroll';
 import { SearchInput } from '~/components/SearchInput';
 import { flattenPages, nextPageParam } from '~/utils/pagination';
@@ -22,6 +23,7 @@ import AddMembers from '~/components/group/AddMembers';
 import GroupMemberTotals from '~/components/group/GroupMemberTotals';
 import GroupMyBalance from '~/components/group/GroupMyBalance';
 import NoMembers from '~/components/group/NoMembers';
+import { ActionMenu } from '~/components/Layout/ActionMenu';
 import { EntityActions, SettleUpButton } from '~/components/Layout/EntityActions';
 import MainLayout from '~/components/Layout/MainLayout';
 import { SettleUpDrawer, type SettleUpInitial } from '~/components/Settlement/SettleUpDrawer';
@@ -199,17 +201,14 @@ const BalancePage: NextPageWithUser<{
           </div>
         }
         actions={
-          <div className="-mr-2.5 flex shrink-0">
+          <ActionMenu className="-mr-2.5" title={groupName} disabled={!groupDetailQuery.data}>
             <AppDrawer
               title={t('group_details.group_statistics.title')}
               trigger={
-                <Button
-                  variant="ghost"
-                  className="size-11 p-0"
-                  aria-label={t('group_details.group_statistics.title')}
-                >
-                  <BarChartHorizontal className="size-6" />
-                </Button>
+                <AccountButton>
+                  <BarChartHorizontal className="size-5" />
+                  {t('group_details.group_statistics.title')}
+                </AccountButton>
               }
               className="h-[85vh]"
             >
@@ -249,16 +248,19 @@ const BalancePage: NextPageWithUser<{
                 />
               </>
             </AppDrawer>
+            <AddMembers group={groupDetailQuery.data} enableSendingInvites={enableSendingInvites}>
+              <AccountButton disabled={isArchived}>
+                <UserPlus className="size-5" />
+                {t('group_details.add_members')}
+              </AccountButton>
+            </AddMembers>
             <AppDrawer
               title={t('group_details.group_info.title')}
               trigger={
-                <Button
-                  variant="ghost"
-                  className="size-11 p-0"
-                  aria-label={t('group_details.group_info.title')}
-                >
-                  <Info className="size-6" />
-                </Button>
+                <AccountButton>
+                  <Info className="size-5" />
+                  {t('group_details.group_info.title')}
+                </AccountButton>
               }
               className="h-[85vh]"
             >
@@ -324,6 +326,7 @@ const BalancePage: NextPageWithUser<{
                               }
                               hasPermission={canLeaveMember}
                               onConfirm={() => onGroupLeave(groupUser.userId)}
+                              confirmLabel={t('ui.delete')}
                               loading={leaveGroupMutation.isPending}
                               variant="destructive"
                             >
@@ -392,8 +395,6 @@ const BalancePage: NextPageWithUser<{
                         groupDetailQuery.data?.groupUsers.map((groupUser) => groupUser.user) ?? []
                       }
                       defaultSplit={groupDetailQuery.data?.defaultSplit}
-                      triggerLabel={t('group_details.group_info.configure_default_split')}
-                      disabled={isArchived || !groupDetailQuery.data}
                       onSave={(defaultSplit) => {
                         upsertDefaultSplitMutation.mutate(
                           { groupId, defaultSplit },
@@ -408,32 +409,38 @@ const BalancePage: NextPageWithUser<{
                           },
                         );
                       }}
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={
-                        isArchived ||
-                        !deserializeDefaultSplit(groupDetailQuery.data?.defaultSplit) ||
-                        clearDefaultSplitMutation.isPending
-                      }
-                      onClick={() => {
-                        clearDefaultSplitMutation.mutate(
-                          { groupId },
-                          {
-                            onSuccess: () => {
-                              toast.success(t('group_details.messages.default_split_cleared'));
-                              void groupDetailQuery.refetch();
-                            },
-                            onError: () => {
-                              toast.error(t('errors.setting_update_failed'));
-                            },
-                          },
-                        );
-                      }}
                     >
-                      {t('expense_details.clear')}
-                    </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={isArchived || !groupDetailQuery.data}
+                      >
+                        {t('group_details.group_info.configure_default_split')}
+                      </Button>
+                    </DefaultSplitSettings>
+                    {deserializeDefaultSplit(groupDetailQuery.data?.defaultSplit) ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={isArchived || clearDefaultSplitMutation.isPending}
+                        onClick={() => {
+                          clearDefaultSplitMutation.mutate(
+                            { groupId },
+                            {
+                              onSuccess: () => {
+                                toast.success(t('group_details.messages.default_split_cleared'));
+                                void groupDetailQuery.refetch();
+                              },
+                              onError: () => {
+                                toast.error(t('errors.setting_update_failed'));
+                              },
+                            },
+                          );
+                        }}
+                      >
+                        {t('expense_details.clear')}
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               </>
@@ -445,10 +452,10 @@ const BalancePage: NextPageWithUser<{
               )}
               <div className="mt-8">
                 <p className="font-semibold">{t('group_details.group_info.actions')}</p>
-                <div className="child:h-7 mt-2 flex flex-col gap-4">
-                  <Label className="flex cursor-pointer items-center justify-between">
-                    <p className="flex items-center">
-                      <Merge className="mr-2 size-4" />{' '}
+                <div className="bg-card mt-2 divide-y overflow-hidden rounded-2xl">
+                  <Label className="flex h-13 cursor-pointer items-center justify-between px-4 text-base font-normal">
+                    <p className="flex items-center gap-4">
+                      <Merge className="text-muted-foreground size-5" />
                       {t('group_details.group_info.simplify_debts')}
                     </p>
                     <Switch
@@ -470,9 +477,9 @@ const BalancePage: NextPageWithUser<{
                       }}
                     />
                   </Label>
-                  <Label className="flex cursor-pointer items-center justify-between">
-                    <p className="flex items-center">
-                      <Archive className="mr-2 size-4" />{' '}
+                  <Label className="flex h-13 cursor-pointer items-center justify-between px-4 text-base font-normal">
+                    <p className="flex items-center gap-4">
+                      <Archive className="text-muted-foreground size-5" />
                       {t('group_details.group_info.archive_group')}
                     </p>
                     <Switch
@@ -507,16 +514,14 @@ const BalancePage: NextPageWithUser<{
                       }
                       hasPermission={canDeleteOrArchive}
                       onConfirm={onGroupDelete}
+                      confirmLabel={t('ui.delete')}
                       loading={deleteGroupMutation.isPending}
                       variant="destructive"
                     >
-                      <Button
-                        variant="ghost"
-                        className="justify-start p-0 text-left text-red-500 hover:text-red-500 hover:opacity-90"
-                      >
-                        <Trash2 className="mr-2 size-4" />{' '}
+                      <AccountButton hideChevron danger>
+                        <Trash2 className="size-5" />
                         {t('group_details.group_info.delete_group')}
-                      </Button>
+                      </AccountButton>
                     </SimpleConfirmationDialog>
                   ) : (
                     <SimpleConfirmationDialog
@@ -530,31 +535,20 @@ const BalancePage: NextPageWithUser<{
                       }
                       hasPermission={canLeave}
                       onConfirm={onGroupLeave}
+                      confirmLabel={t('actions.leave')}
                       loading={leaveGroupMutation.isPending}
                       variant="destructive"
                     >
-                      <Button
-                        variant="ghost"
-                        className="justify-start p-0 text-left text-red-500 hover:text-red-500 hover:opacity-90"
-                      >
-                        <DoorOpen className="mr-2 h-5 w-5" />{' '}
+                      <AccountButton hideChevron danger>
+                        <DoorOpen className="size-5" />
                         {t('group_details.group_info.leave_group')}
-                      </Button>
+                      </AccountButton>
                     </SimpleConfirmationDialog>
                   )}
                 </div>
               </div>
             </AppDrawer>
-          </div>
-        }
-        header={
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => router.replace(`/groups`)} className="mr-2 p-0">
-              <ChevronLeft className="h-6 w-6" />
-            </Button>
-            <EntityAvatar entity={groupDetailQuery.data} size={30} />
-            <p className="text-lg">{groupDetailQuery.data?.name}</p>
-          </div>
+          </ActionMenu>
         }
         loading={groupDetailQuery.isPending}
       >
@@ -564,12 +558,10 @@ const BalancePage: NextPageWithUser<{
         !expensesQuery.isFetching &&
         !expensesQuery.isError &&
         !expenseItems.length ? (
-          <div className="h-[85vh]">
-            <NoMembers group={groupDetailQuery.data} enableSendingInvites={enableSendingInvites} />
-          </div>
+          <NoMembers group={groupDetailQuery.data} enableSendingInvites={enableSendingInvites} />
         ) : (
           <div className="transition-discrete starting:opacity-0">
-            <div className="mb-3">
+            <div>
               {isArchived && (
                 <div className="mb-4 flex justify-center gap-2 overflow-y-auto pb-4">
                   <p>
@@ -586,7 +578,6 @@ const BalancePage: NextPageWithUser<{
               />
             </div>
             <EntityActions
-              className="mb-4 flex gap-2"
               addExpenseHref={`/add?groupId=${groupId}`}
               addExpenseDisabled={isArchived}
               settleUp={
@@ -607,21 +598,6 @@ const BalancePage: NextPageWithUser<{
                 ) : (
                   <SettleUpButton disabled />
                 )
-              }
-              extra={
-                <AddMembers
-                  group={groupDetailQuery.data}
-                  enableSendingInvites={enableSendingInvites}
-                >
-                  <Button
-                    variant="secondary"
-                    className="size-11 shrink-0 rounded-xl p-0"
-                    aria-label={t('group_details.add_members')}
-                    disabled={isArchived}
-                  >
-                    <UserPlus className="size-5" />
-                  </Button>
-                </AddMembers>
               }
             />
             <Tabs defaultValue="expenses">
