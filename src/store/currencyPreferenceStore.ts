@@ -8,14 +8,10 @@ const DEFAULT_KEY = 'global';
 
 export type CurrencyPreference = CurrencyCode | typeof SHOW_ALL_VALUE;
 
-const MAX_RECENT_CURRENCIES = 5;
-
 interface CurrencyPreferenceState {
-  recentCurrencies: CurrencyCode[];
   userDefaultCurrency: CurrencyCode | null;
   groupDefaultCurrencies: Record<number, CurrencyCode | null>;
   preferences: Record<string, CurrencyPreference>;
-  addToRecentCurrencies: (currency: CurrencyCode) => void;
   setUserDefaultCurrency: (currency: CurrencyCode | null) => void;
   setGroupDefaultCurrency: (groupId: number, currency: CurrencyCode | null) => void;
   setPreference: (key?: number | string, currency?: string) => void;
@@ -26,15 +22,9 @@ interface CurrencyPreferenceState {
 export const useCurrencyPreferenceStore = create<CurrencyPreferenceState>()(
   persist(
     (set, get) => ({
-      recentCurrencies: [],
       userDefaultCurrency: null,
       groupDefaultCurrencies: {},
       preferences: {},
-      addToRecentCurrencies: (currency) =>
-        set((state) => {
-          const updatedRecent = [currency, ...state.recentCurrencies.filter((c) => c !== currency)];
-          return { recentCurrencies: updatedRecent.slice(0, MAX_RECENT_CURRENCIES) };
-        }),
       setUserDefaultCurrency: (currency) => set((_state) => ({ userDefaultCurrency: currency })),
       setGroupDefaultCurrency: (groupId, currency) =>
         set((state) => ({

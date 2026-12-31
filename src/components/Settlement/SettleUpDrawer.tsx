@@ -1,3 +1,4 @@
+import { useRecentCurrencyStore } from '~/store/recentCurrencyStore';
 import { ArrowLeftRight } from 'lucide-react';
 import { Trans } from 'next-i18next';
 import { useSession } from 'next-auth/react';
@@ -417,6 +418,7 @@ export const SettleUpDrawer: React.FC<{
       submittingRef.current = false;
       return;
     }
+    useRecentCurrencyStore.getState().addToRecentCurrencies(currency);
     submittingRef.current = false;
     apiUtils.invalidate().catch(console.error);
     handleOpenChange(false);

@@ -12,6 +12,7 @@ import { useRouter } from 'next/router';
 import React, { useCallback } from 'react';
 
 import { type CurrencyCode } from '~/lib/currency';
+import { useRecentCurrencyStore } from '~/store/recentCurrencyStore';
 import { useAddExpenseStore } from '~/store/addStore';
 import { api } from '~/utils/api';
 
@@ -181,6 +182,7 @@ export const AddOrEditExpensePage: React.FC<{
         {
           onSuccess: (d) => {
             if (d) {
+              useRecentCurrencyStore.getState().addToRecentCurrencies(currency);
               if (multipleTransactions.length > 0) {
                 const allTransactions = [...multipleTransactions];
                 const transactionToAdd = allTransactions.pop();
