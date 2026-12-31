@@ -173,14 +173,14 @@
   }
 }
 
-/* A coloured square for a category or a group; `--tile-h` is its OKLCH hue, so all are equally bright. */
+/* A square in the accent colour behind a category icon or a group letter. */
 @utility tile {
-  background: oklch(0.94 0.045 var(--tile-h));
-  color: oklch(0.5 0.17 var(--tile-h));
+  background: oklch(0.915 0.055 262);
+  color: oklch(0.46 0.19 262);
 
   .dark & {
-    background: oklch(0.31 0.075 var(--tile-h));
-    color: oklch(0.83 0.13 var(--tile-h));
+    background: oklch(0.33 0.095 262);
+    color: oklch(0.84 0.12 262);
   }
 }
 
@@ -288,81 +288,81 @@
 }
 
 :root {
-  --background: #f5f7fa;
-  --foreground: #0c0f14;
+  --background: #f2f5fa;
+  --foreground: #0b1220;
 
   --card: #ffffff;
-  --card-foreground: #0c0f14;
+  --card-foreground: #0b1220;
 
   --popover: #ffffff;
-  --popover-foreground: #0c0f14;
+  --popover-foreground: #0b1220;
 
-  --primary: #0a5fe3;
+  --primary: #1650d6;
   --primary-foreground: #ffffff;
 
-  --secondary: #e8ecf1;
-  --secondary-foreground: #0c0f14;
+  --secondary: #e3e9f3;
+  --secondary-foreground: #0b1220;
 
-  --muted: #e8ecf1;
-  --muted-foreground: #596273;
+  --muted: #e3e9f3;
+  --muted-foreground: #505c72;
 
-  --accent: #e8ecf1;
-  --accent-foreground: #0c0f14;
+  --accent: #e3e9f3;
+  --accent-foreground: #0b1220;
 
-  --destructive: #d4212f;
+  --destructive: #cc1f30;
   --destructive-foreground: #ffffff;
 
-  --border: #e1e6ec;
-  --input: #e1e6ec;
-  --ring: #0a5fe3;
+  --border: #dae2ee;
+  --input: #dae2ee;
+  --ring: #1650d6;
 
   --radius: 0.75rem;
-  --positive: #008048;
-  --negative: #d4212f;
-  --sheet: #f5f7fa;
+  --positive: #007a43;
+  --negative: #cc1f30;
+  --sheet: #f2f5fa;
 }
 
 .dark {
-  --background: #08090c;
-  --foreground: #f2f4f7;
+  --background: #070a10;
+  --foreground: #f2f5fb;
 
-  --card: #16181d;
-  --card-foreground: #f2f4f7;
+  --card: #131926;
+  --card-foreground: #f2f5fb;
 
-  --popover: #1c1f25;
-  --popover-foreground: #f2f4f7;
+  --popover: #1a2232;
+  --popover-foreground: #f2f5fb;
 
-  --primary: #4c97ff;
-  --primary-foreground: #04122b;
+  --primary: #5c97ff;
+  --primary-foreground: #041230;
 
-  --secondary: #262a31;
-  --secondary-foreground: #f2f4f7;
+  --secondary: #222b3d;
+  --secondary-foreground: #f2f5fb;
 
-  --muted: #262a31;
-  --muted-foreground: #a0a6b2;
+  --muted: #222b3d;
+  --muted-foreground: #a3aec4;
 
-  --accent: #262a31;
-  --accent-foreground: #f2f4f7;
+  --accent: #222b3d;
+  --accent-foreground: #f2f5fb;
 
-  --destructive: #d4212f;
+  --destructive: #cc1f30;
   --destructive-foreground: #ffffff;
 
-  --border: #2a2e36;
-  --input: #2a2e36;
-  --ring: #4c97ff;
-  --positive: #2fd07f;
-  --negative: #ff6b6b;
-  --sheet: #121418;
+  --border: #283246;
+  --input: #283246;
+  --ring: #5c97ff;
+  --positive: #35d184;
+  --negative: #ff6b70;
+  --sheet: #0f141f;
 }
 
 /* A sheet lies above the page, so in the dark its surfaces are one step lighter. */
 .dark [data-slot='drawer-content'] {
-  --card: #1f2229;
-  --secondary: #2d3139;
-  --muted: #2d3139;
-  --accent: #2d3139;
-  --border: #31353e;
-  --input: #31353e;
+  --card: #1b2333;
+  --secondary: #29344a;
+  --muted: #29344a;
+  --accent: #29344a;
+  --border: #2d3850;
+  --input: #2d3850;
 }
 
 @layer base {

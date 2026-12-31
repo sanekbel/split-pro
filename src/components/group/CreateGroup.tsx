@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import Avatar from 'boring-avatars';
+import { AVATAR_COLORS } from '~/components/ui/avatar';
 import { useRouter } from 'next/router';
 import React, { useCallback, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -87,11 +88,6 @@ export const CreateGroup: React.FC<{ children: React.ReactNode }> = ({ children 
     [t],
   );
 
-  const avatarColors = React.useMemo(
-    () => ['#4FD6B8', '#FFD25E', '#FF9F6B', '#FF8FA3', '#8E9BFF'],
-    [],
-  );
-
   return (
     <>
       <AppDrawer
@@ -111,7 +107,7 @@ export const CreateGroup: React.FC<{ children: React.ReactNode }> = ({ children 
               onSubmit={groupForm.handleSubmit(onGroupSubmit)}
               className="mt-4 flex w-full items-start gap-4"
             >
-              <Avatar size={50} name={groupName} variant="bauhaus" colors={avatarColors} />
+              <Avatar size={50} name={groupName} variant="bauhaus" colors={AVATAR_COLORS} />
               <FormField control={groupForm.control} name="name" render={renderField} />
             </form>
           </Form>

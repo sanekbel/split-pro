@@ -3,7 +3,6 @@ import { Avatar as AvatarPrimitive } from 'radix-ui';
 import * as React from 'react';
 import { useTranslation } from 'next-i18next';
 
-import { groupHue, tileHue } from '~/lib/tileColor';
 import { cn } from '~/lib/utils';
 import { toImageSrc } from '~/utils/imageSrc';
 import { displayName } from '~/utils/strings';
@@ -47,7 +46,8 @@ const AvatarFallback = React.forwardRef<
 ));
 AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName;
 
-const DEFAULT_AVATAR_COLORS = ['#4FD6B8', '#FFD25E', '#FF9F6B', '#FF8FA3', '#8E9BFF'];
+/** Shades of the accent, so that the money colours stand out. */
+const AVATAR_COLORS = ['#5B90F5', '#A9C8FF', '#3D7BF0', '#C9DCFF', '#7FAAFB'];
 
 const EntityAvatar: React.FC<{
   entity?: {
@@ -82,7 +82,6 @@ const EntityAvatar: React.FC<{
         style={{
           ...avatarSize,
           fontSize: avatarSize.width * 0.45,
-          ...tileHue(groupHue(entity?.id)),
         }}
       >
         {Array.from(name.trim())[0]?.toUpperCase()}
@@ -99,13 +98,11 @@ const EntityAvatar: React.FC<{
           name={avatarSeed}
           aria-label={name}
           variant="beam"
-          // colors={['#ADDFD3', '#EAE3D0', '#DBC4B6', '#FFA5AA', '#EFD5C4']}
-          // colors={['#565175', '#538A95', '#67B79E', '#FFB727', '#E4491C']}
-          colors={DEFAULT_AVATAR_COLORS}
+          colors={AVATAR_COLORS}
         />
       </AvatarFallback>
     </Avatar>
   );
 };
 
-export { Avatar, AvatarImage, AvatarFallback, EntityAvatar };
+export { Avatar, AvatarImage, AvatarFallback, AVATAR_COLORS, EntityAvatar };
