@@ -12,6 +12,7 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
 
+import { useAddExpenseHref } from '~/hooks/useAddExpenseHref';
 import { getNavIndex, usePendingPath } from '~/hooks/useNavigationMotion';
 
 /**
@@ -22,6 +23,7 @@ export const MobileNav: React.FC = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const pendingPath = usePendingPath();
+  const addExpenseHref = useAddExpenseHref();
   // Marks the tapped section at once instead of when its page is ready.
   const navIndex = getNavIndex(pendingPath ?? router.pathname);
 
@@ -52,7 +54,7 @@ export const MobileNav: React.FC = () => {
           isActive={1 === navIndex}
         />
         <Link
-          href="/add"
+          href={addExpenseHref}
           aria-label={t('navigation.add')}
           className="pressable relative flex h-13 flex-1 items-center justify-center"
         >
