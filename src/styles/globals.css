@@ -388,6 +388,21 @@ body {
   @apply h-full;
 }
 
+/* An installed iOS app draws its content under a status bar with white text and cannot change that
+   per theme, so the light theme puts a dark strip behind the clock. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html.light body::before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 40;
+      height: env(safe-area-inset-top);
+      background: var(--primary);
+    }
+  }
+}
+
 /* iOS gives native date fields their own minimum width and height, so they spill out of the form. */
 input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
   -webkit-appearance: none;
