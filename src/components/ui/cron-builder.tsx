@@ -367,7 +367,7 @@ export function CronBuilder({ onChange, value, className }: CronBuilderProps) {
                   onChange={(event) => {
                     setCustom(event.target.value);
                   }}
-                  className="border-input bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-ring flex h-9 w-[50%] rounded-md border px-3 py-1 text-sm shadow-sm transition-colors focus-visible:ring-1 focus-visible:outline-none"
+                  className="border-input bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-ring flex h-11 w-[50%] rounded-xl border px-3 py-1 text-base shadow-sm transition-colors focus-visible:ring-1 focus-visible:outline-none"
                   placeholder="* * 0"
                 />
               </div>

@@ -1,4 +1,5 @@
 import { PlusIcon } from '@heroicons/react/24/solid';
+import { Users } from 'lucide-react';
 import { useTranslation } from 'next-i18next';
 import Head from 'next/head';
 import { useEffect, useMemo } from 'react';
@@ -6,6 +7,7 @@ import { BalanceEntry } from '~/components/Expense/BalanceEntry';
 import { CreateGroup } from '~/components/group/CreateGroup';
 import MainLayout from '~/components/Layout/MainLayout';
 import { Button } from '~/components/ui/button';
+import { EmptyState } from '~/components/ui/empty-state';
 import {
   Accordion,
   AccordionContent,
@@ -62,18 +64,18 @@ const BalancePage: NextPageWithUser = () => {
       <MainLayout title={t('navigation.groups')} actions={actions} loading={groupQuery.isPending}>
         <div className="mt-2 flex flex-col gap-4 pb-6">
           {0 === groupQuery.data?.length ? (
-            <div className="mt-[30vh] flex flex-col items-center justify-center gap-20">
+            <EmptyState icon={Users}>
               <CreateGroup>
-                <Button>
+                <Button size="lg" className="w-full">
                   <PlusIcon className="mr-2 h-4 w-4" />
                   {t('actions.create')}
                 </Button>
               </CreateGroup>
-            </div>
+            </EmptyState>
           ) : (
             <>
               {/* Active Groups */}
-              <div className="bg-card divide-y overflow-hidden rounded-2xl">
+              <div className="bg-card overflow-hidden rounded-2xl">
                 {groupQuery.data?.map((g) => (
                   <BalanceEntry
                     key={g.id}
@@ -92,7 +94,7 @@ const BalancePage: NextPageWithUser = () => {
                       {t('group_details.group_info.archived')} ({archivedGroupQuery.data.length})
                     </AccordionTrigger>
                     <AccordionContent>
-                      <div className="bg-card divide-y overflow-hidden rounded-2xl">
+                      <div className="bg-card overflow-hidden rounded-2xl">
                         {archivedGroupQuery.data.map((g) => (
                           <BalanceEntry key={g.id} id={g.id} entity={g} />
                         ))}

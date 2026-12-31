@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   SiAuth0,
@@ -26,7 +27,7 @@ import {
   FormMessage,
 } from '~/components/ui/form';
 import { Input } from '~/components/ui/input';
-import { LoadingSpinner } from '~/components/ui/spinner';
+import { Skeleton } from '~/components/ui/skeleton';
 import { env } from '~/env';
 import { VERIFICATION_REQUEST_LIMITED_ERROR } from '~/lib/verificationCode';
 import { getServerAuthSession } from '~/server/auth';
@@ -188,7 +189,7 @@ const Home: NextPage<{
         <FormControl>
           <Input
             placeholder={t('auth.email_placeholder')}
-            className="w-[300px] text-lg"
+            className="h-12 w-[300px] text-base"
             type="email"
             {...formField}
           />
@@ -216,16 +217,20 @@ const Home: NextPage<{
     <>
       <main className="flex h-full flex-col justify-center lg:justify-normal">
         <div className="flex flex-col items-center lg:mt-20">
-          <div className="mb-5 flex items-center gap-4">
-            <p className="text-primary text-3xl">{t('meta.application_name')}</p>
+          <div className="mb-4 flex flex-col items-center gap-3">
+            <Image src="/logo.svg" alt="" width={56} height={56} priority />
+            <p className="text-foreground text-[2rem] font-bold tracking-tight">
+              {t('meta.application_name')}
+            </p>
           </div>
           <div className="mb-10 flex items-center gap-4">
             <LanguageSelector />
           </div>
 
           {isLoadingProviders ? (
-            <div className="flex h-[200px] w-[300px] items-center justify-center">
-              <LoadingSpinner className="h-8 w-8" />
+            <div className="flex w-[300px] flex-col gap-3">
+              <Skeleton className="h-12 rounded-xl" />
+              <Skeleton className="h-12 rounded-xl" />
             </div>
           ) : (
             <>
@@ -251,7 +256,8 @@ const Home: NextPage<{
                     .filter((provider) => 'email' !== provider.id)
                     .map((provider) => (
                       <Button
-                        className="mx-auto my-2 flex w-[300px] items-center gap-3 bg-white hover:bg-gray-100 focus:bg-gray-100"
+                        variant="outline"
+                        className="mx-auto my-2 flex h-12 w-[300px] items-center gap-3 text-base"
                         onClick={handleProviderSignIn(provider.id)}
                         key={provider.id}
                       >
@@ -264,7 +270,7 @@ const Home: NextPage<{
                       <p className="bg-background z-10 ml-[150px] -translate-x-1/2 px-4 text-sm">
                         {t('ui.or')}
                       </p>
-                      <div className="absolute h-px w-[300px] bg-linear-to-r from-zinc-800 via-zinc-300 to-zinc-800" />
+                      <div className="bg-border absolute h-px w-[300px]" />
                     </div>
                   )}
                   {providers.find((provider) => 'email' === provider.id) ? (
@@ -272,7 +278,7 @@ const Home: NextPage<{
                       <Form {...emailForm}>
                         <form
                           onSubmit={emailForm.handleSubmit(onEmailSubmit)}
-                          className="mt-6 space-y-8"
+                          className="mt-4 flex flex-col gap-3"
                         >
                           <FormField
                             control={emailForm.control}
@@ -280,7 +286,7 @@ const Home: NextPage<{
                             render={renderField}
                           />
                           <Button
-                            className="mt-6 w-[300px] bg-white hover:bg-gray-100 focus:bg-gray-100"
+                            className="h-12 w-[300px] text-base"
                             type="submit"
                             disabled={'sending' === emailStatus}
                           >

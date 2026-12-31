@@ -5,7 +5,7 @@ import { CURRENCIES, type CurrencyCode, isCurrencyCode, parseCurrencyCode } from
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { GeneralPicker } from '../GeneralPicker';
 import { Button } from '../ui/button';
-import { useCurrencyPreferenceStore } from '~/store/currencyPreferenceStore';
+import { useRecentCurrencyStore } from '~/store/recentCurrencyStore';
 
 const CurrencyPickerInner = ({
   className,
@@ -19,7 +19,7 @@ const CurrencyPickerInner = ({
   allowClear?: boolean;
 }) => {
   const { t, getCurrencyName } = useTranslationWithUtils(['currencies']);
-  const { recentCurrencies, addToRecentCurrencies } = useCurrencyPreferenceStore();
+  const { recentCurrencies, addToRecentCurrencies } = useRecentCurrencyStore();
 
   const onSelect = useCallback(
     (currentValue: string) => {
@@ -36,7 +36,7 @@ const CurrencyPickerInner = ({
   const trigger = useMemo(
     () => (
       <Button variant="secondary" className="h-11 w-16 shrink-0 rounded-xl text-base">
-        {currentCurrency ?? ''}
+        {currentCurrency ?? '—'}
       </Button>
     ),
     [currentCurrency],
@@ -119,6 +119,7 @@ const CurrencyPickerInner = ({
       noOptionsText={t('no_currency_found')}
       onSelect={(value) => ('__CLEAR__' === value ? onClear() : onSelect(value))}
       items={renderedItems}
+      pinnedCount={recentCurrencies.length + (allowClear ? 1 : 0)}
       extractValue={extractValue}
       extractKey={extractKey}
       extractKeywords={extractKeywords}

@@ -14,7 +14,7 @@ import { getRecurrenceSchedule } from './recurrenceScheduleService';
 import { getCurrencyHelpers } from '~/utils/numbers';
 import { isCurrencyCode } from '~/lib/currency';
 import { DEFAULT_CATEGORY } from '~/lib/category';
-import { extractTemplateExpenseId } from '~/lib/cron';
+import { extractTemplateExpenseId } from '~/lib/recurrenceJob';
 
 export async function joinGroup(userId: number, publicGroupId: string) {
   const group = await db.group.findUnique({

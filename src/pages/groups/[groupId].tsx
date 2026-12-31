@@ -1,4 +1,3 @@
-import { clsx } from 'clsx';
 import {
   Archive,
   BarChartHorizontal,
@@ -7,8 +6,8 @@ import {
   Info,
   Merge,
   Trash2,
+  UserMinus,
   UserPlus,
-  X,
 } from 'lucide-react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -193,7 +192,10 @@ const BalancePage: NextPageWithUser<{
             >
               <ChevronLeft className="size-6" />
             </Button>
-            <p className="truncate text-lg font-semibold">{groupName}</p>
+            {groupDetailQuery.data ? (
+              <EntityAvatar entity={groupDetailQuery.data} size={28} kind="group" />
+            ) : null}
+            <p className="ml-2 truncate text-lg font-semibold">{groupName}</p>
           </div>
         }
         actions={
@@ -262,7 +264,7 @@ const BalancePage: NextPageWithUser<{
             >
               <>
                 <div className="flex items-center justify-between">
-                  <div className="text-primary text-xl font-semibold">
+                  <div className="min-w-0 text-xl font-semibold break-words">
                     {groupDetailQuery.data?.name ?? ''}
                   </div>
                   <UpdateName
@@ -289,15 +291,18 @@ const BalancePage: NextPageWithUser<{
                 </div>
 
                 <p className="mt-5 font-semibold">{t('group_details.group_info.members')}</p>
-                <div className="mt-2 flex flex-col gap-2">
+                <div className="bg-card mt-2 flex flex-col overflow-hidden rounded-2xl">
                   {groupDetailQuery.data?.groupUsers.map((groupUser) => (
-                    <div key={groupUser.userId} className="flex items-center justify-between">
-                      <div className={clsx('flex items-center gap-2 rounded-md py-1.5')}>
+                    <div
+                      key={groupUser.userId}
+                      className="row-sep flex min-h-15 items-center justify-between gap-2 px-4"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
                         <EntityAvatar entity={groupUser.user} />
-                        <p>{displayName(groupUser.user)}</p>
+                        <p className="truncate">{displayName(groupUser.user)}</p>
                       </div>
                       {groupUser.userId === groupDetailQuery.data?.userId ? (
-                        <p className="text-sm text-gray-400">{t('actors.owner')}</p>
+                        <p className="text-muted-foreground text-sm">{t('actors.owner')}</p>
                       ) : (
                         isAdmin &&
                         (() => {
@@ -324,9 +329,10 @@ const BalancePage: NextPageWithUser<{
                             >
                               <Button
                                 variant="ghost"
-                                className="justify-start p-0 text-left text-red-500 hover:text-red-500 hover:opacity-90"
+                                className="text-muted-foreground -mr-3 size-11 p-0"
+                                aria-label={`${t('ui.delete')}: ${displayName(groupUser.user)}`}
                               >
-                                <X className="mr-2 h-5 w-5" />
+                                <UserMinus className="size-5" />
                               </Button>
                             </SimpleConfirmationDialog>
                           );
@@ -337,7 +343,7 @@ const BalancePage: NextPageWithUser<{
                 </div>
 
                 <div className="mt-6">
-                  <p className="font-semibold">
+                  <p className="mb-2 font-semibold">
                     {t('group_details.group_info.default_balance_currency')}
                   </p>
                   <CurrencyPicker

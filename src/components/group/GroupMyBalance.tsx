@@ -60,7 +60,7 @@ const GroupMyBalance: React.FC<GroupMyBalanceProps> = ({
   );
 
   return (
-    <div className="bg-card rounded-2xl p-4">
+    <div className="bg-card rounded-2xl p-5">
       <div className="flex flex-col gap-1">
         <CumulatedBalances entityId={groupId} entityType="group" balances={cumulatedBalances} />
 

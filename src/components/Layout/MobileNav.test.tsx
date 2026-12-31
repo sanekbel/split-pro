@@ -12,9 +12,9 @@ const expectActive = (name: string) =>
   ['Balances', 'Groups', 'Activity', 'Account'].forEach((link) => {
     const label = screen.getByRole('link', { name: link }).querySelector('span');
     if (link === name) {
-      expect(label).toHaveClass('text-cyan-500');
+      expect(label).toHaveClass('text-primary');
     } else {
-      expect(label).not.toHaveClass('text-cyan-500');
+      expect(label).not.toHaveClass('text-primary');
     }
   });
 

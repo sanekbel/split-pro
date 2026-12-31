@@ -4,7 +4,6 @@ import { SHOW_ALL_VALUE, useCurrencyPreferenceStore } from '~/store/currencyPref
 
 const resetStore = () =>
   useCurrencyPreferenceStore.setState({
-    recentCurrencies: [],
     userDefaultCurrency: null,
     groupDefaultCurrencies: {},
     preferences: {},

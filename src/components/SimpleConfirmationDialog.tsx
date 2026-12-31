@@ -49,7 +49,7 @@ export const SimpleConfirmationDialog: React.FC<SimpleConfirmationDialogProps> =
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       {children && <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>}
-      <AlertDialogContent className="max-w-xs rounded-lg">
+      <AlertDialogContent className="max-w-xs">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -58,19 +58,14 @@ export const SimpleConfirmationDialog: React.FC<SimpleConfirmationDialogProps> =
           <AlertDialogCancel onClick={onCancel}>{t('actions.cancel')}</AlertDialogCancel>
           {hasPermission && (
             <form
+              className="contents"
               onSubmit={async (e) => {
                 e.preventDefault();
                 await onConfirm();
                 setOpen(false);
               }}
             >
-              <Button
-                type="submit"
-                size="sm"
-                variant={variant}
-                disabled={loading}
-                loading={loading}
-              >
+              <Button type="submit" variant={variant} disabled={loading} loading={loading}>
                 {t('actions.confirm')}
               </Button>
             </form>

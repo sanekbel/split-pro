@@ -14,7 +14,8 @@ import ExpenseDetails, {
 import MainLayout from '~/components/Layout/MainLayout';
 import { SimpleConfirmationDialog } from '~/components/SimpleConfirmationDialog';
 import { Button } from '~/components/ui/button';
-import { extractTemplateExpenseId } from '~/lib/cron';
+import { ListSkeleton } from '~/components/ui/skeleton';
+import { extractTemplateExpenseId } from '~/lib/recurrenceJob';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
 import { getSharedInitialProps } from '~/utils/pageProps';
@@ -62,8 +63,8 @@ const ExpensesPage: NextPageWithUser = ({ user }) => {
 
   const renderEditButton = () => {
     const editButton = (
-      <Button variant="ghost">
-        <PencilIcon className="mr-1 h-4 w-4" />
+      <Button variant="ghost" className="size-11 p-0" aria-label={t('actions.edit_expense')}>
+        <PencilIcon className="size-5" />
       </Button>
     );
 
@@ -93,17 +94,21 @@ const ExpensesPage: NextPageWithUser = ({ user }) => {
       </Head>
       <MainLayout
         title={
-          <div className="flex items-center gap-2">
-            <Link href={keepAdding ? '/add' : '/activity'}>
-              <ChevronLeftIcon className="mr-1 h-6 w-6" />
+          <div className="flex min-w-0 items-center">
+            <Link
+              href={keepAdding ? '/add' : '/activity'}
+              aria-label={t('actions.back')}
+              className="-ml-3 flex size-11 shrink-0 items-center justify-center"
+            >
+              <ChevronLeftIcon className="size-6" />
             </Link>
-            <p className="text-[16px] font-normal">{t('ui.expense_details')}</p>
+            <p className="truncate text-lg font-semibold">{t('ui.expense_details')}</p>
           </div>
         }
         actions={
-          <div className="flex items-center gap-1">
+          <div className="-mr-2.5 flex items-center gap-1">
             {!expenseQuery.data?.deletedBy ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center">
                 <DeleteExpense expenseId={expenseId} recurrence={recurrence} />
                 {expenseQuery.data?.splitType === SplitType.CURRENCY_CONVERSION ? (
                   <EditCurrencyConversion expense={expenseQuery.data} />
@@ -117,7 +122,11 @@ const ExpensesPage: NextPageWithUser = ({ user }) => {
           </div>
         }
       >
-        {expenseQuery.data ? <ExpenseDetails user={user} expense={expenseQuery.data} /> : null}
+        {expenseQuery.data ? (
+          <ExpenseDetails user={user} expense={expenseQuery.data} />
+        ) : (
+          <ListSkeleton hero rows={3} />
+        )}
       </MainLayout>
     </>
   );

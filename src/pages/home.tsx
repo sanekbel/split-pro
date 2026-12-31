@@ -44,7 +44,7 @@ const FeatureCard = ({
       <Icon className="text-primary size-6" />
       <p className="text-lg font-medium">{title}</p>
     </div>
-    <p className="px-4 text-gray-400 lg:px-0">{description}</p>
+    <p className="text-muted-foreground px-4 lg:px-0">{description}</p>
   </div>
 );
 
@@ -78,7 +78,7 @@ const Home = () => {
                   components={{ highlight: <span className="text-primary font-bold" /> }}
                 />
               </h1>
-              <h2 className="mt-5 text-gray-300 lg:mt-8 lg:text-lg">
+              <h2 className="text-muted-foreground mt-5 lg:mt-8 lg:text-lg">
                 <Trans
                   t={t}
                   i18nKey="hero.subtitle_rich"
@@ -241,7 +241,7 @@ const Home = () => {
                 >
                   krokosik
                 </a>
-                {/* <p className="text-gray-400">
+                {/* <p className="text-muted-foreground">
                   A product of <a className="underline underline-offset-2">ossapps.dev</a>
                 </p> */}
               </div>

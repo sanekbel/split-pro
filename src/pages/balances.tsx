@@ -1,5 +1,5 @@
 import { ArrowUpOnSquareIcon } from '@heroicons/react/24/outline';
-import { Download, PlusIcon } from 'lucide-react';
+import { Download, PlusIcon, Users } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -8,6 +8,7 @@ import { BalanceEntry } from '~/components/Expense/BalanceEntry';
 import MainLayout from '~/components/Layout/MainLayout';
 import { NotificationModal } from '~/components/NotificationModal';
 import { Button } from '~/components/ui/button';
+import { EmptyState } from '~/components/ui/empty-state';
 import { ConvertibleBalance } from '~/components/Expense/ConvertibleBalance';
 import { useIsPwa } from '~/hooks/useIsPwa';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
@@ -97,7 +98,7 @@ const BalancePage: NextPageWithUser = ({ user }) => {
         />
 
         <div className="mt-4 pb-6">
-          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+          <div className="bg-card overflow-hidden rounded-2xl">
             {balanceQuery.data?.balances.map((balance) => (
               <BalanceEntry
                 key={balance.friend.id}
@@ -109,21 +110,21 @@ const BalancePage: NextPageWithUser = ({ user }) => {
           </div>
 
           {!balanceQuery.isPending && !balanceQuery.data?.balances.length ? (
-            <div className="mt-[40vh] flex -translate-y-[130%] flex-col items-center justify-center gap-6">
+            <EmptyState icon={Users}>
               <DownloadAppDrawer>
-                <Button className="w-62.5">
-                  <Download className="mr-2 h-5 w-5 text-black" />
+                <Button size="lg" variant="secondary" className="w-full">
+                  <Download className="mr-2 h-5 w-5" />
                   {t('account.download_app')}
                 </Button>
               </DownloadAppDrawer>
               {!isPwa && <p>{t('ui.or')}</p>}
               <Link href="/add">
-                <Button className="w-62.5">
-                  <PlusIcon className="mr-2 h-5 w-5 text-black" />
+                <Button size="lg" className="w-full">
+                  <PlusIcon className="mr-2 h-5 w-5" />
                   {t('actions.add_expense')}
                 </Button>
               </Link>
-            </div>
+            </EmptyState>
           ) : null}
         </div>
       </MainLayout>
@@ -157,23 +158,51 @@ const BalanceSummary: React.FC<{
   }
 
   return (
-    <section className="bg-card rounded-2xl p-4">
-      <p className="text-muted-foreground text-sm">{t('ui.total_balance')}</p>
+    <section className="bg-card rounded-2xl p-5">
+      <p className="text-muted-foreground text-[13px] font-medium">{t('ui.total_balance')}</p>
       <div className="mt-1">
         <ConvertibleBalance
           balances={net}
           signed
           showMultiOption
-          className="flex-wrap text-3xl font-semibold tracking-tight"
+          className="flex-wrap text-[min(2.5rem,10vw)] leading-tight font-bold tracking-tight whitespace-nowrap"
           overrideCurrencies={currencies}
           forceShowButton={1 < currencies.length}
         />
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-4 border-t pt-3">
+      <OwedLentBar owed={owed} lent={lent} />
+      <div className="mt-3 grid grid-cols-2 gap-4">
         <SummaryPart label={t('ui.expense.statements.you_owe')} balances={owed} />
         <SummaryPart label={t('ui.expense.statements.you_lent')} balances={lent} />
       </div>
     </section>
+  );
+};
+
+/** How much of the total is owed and how much is lent; amounts only compare within one currency. */
+const OwedLentBar: React.FC<{ owed: CurrencyAmount[]; lent: CurrencyAmount[] }> = ({
+  owed,
+  lent,
+}) => {
+  const [firstOwed, firstLent] = [owed[0], lent[0]];
+  if (
+    1 !== owed.length ||
+    1 !== lent.length ||
+    !firstOwed ||
+    !firstLent ||
+    firstOwed.currency !== firstLent.currency
+  ) {
+    return <div className="mt-4 border-t" />;
+  }
+
+  const owedShare = Number(-firstOwed.amount);
+  const lentShare = Number(firstLent.amount);
+
+  return (
+    <div className="mt-4 flex h-1.5 gap-1" aria-hidden>
+      <span className="bg-negative min-w-1.5 rounded-full" style={{ flex: `${owedShare} 0 0` }} />
+      <span className="bg-positive min-w-1.5 rounded-full" style={{ flex: `${lentShare} 0 0` }} />
+    </div>
   );
 };
 
@@ -182,9 +211,13 @@ const SummaryPart: React.FC<{ label: string; balances: CurrencyAmount[] }> = ({
   balances,
 }) => (
   <div>
-    <p className="text-muted-foreground text-sm">{label}</p>
+    <p className="text-muted-foreground text-[13px]">{label}</p>
     {balances.length ? (
-      <ConvertibleBalance balances={balances} showMultiOption className="flex-wrap font-medium" />
+      <ConvertibleBalance
+        balances={balances}
+        showMultiOption
+        className="flex-wrap text-[17px] font-semibold"
+      />
     ) : (
       <span className="text-muted-foreground">—</span>
     )}

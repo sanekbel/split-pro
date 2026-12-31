@@ -9,6 +9,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { MobileNav } from '~/components/Layout/MobileNav';
+import { ThemeColor } from '~/components/Layout/ThemeColor';
 import { LoadingSpinner } from '~/components/ui/spinner';
 import { ThemeProvider } from 'next-themes';
 import { CurrencyHelpersProvider } from '~/contexts/CurrencyHelpersContext';
@@ -59,7 +60,6 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
         <meta name="msapplication-TileColor" content="#2B5797" />
         <meta name="msapplication-tap-highlight" content="no" />
 
-        <meta name="theme-color" content="#030711" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
         <link rel="apple-touch-icon" href="/icons/ios/144.png" />
@@ -90,6 +90,7 @@ const MyApp = ({ Component, pageProps: { session, ...pageProps } }: AppPropsWith
         <SessionProvider session={session}>
           <CurrencyHelpersProvider>
             <ThemeProvider attribute="class" defaultTheme="dark">
+              <ThemeColor />
               <Toaster
                 position="top-center"
                 mobileOffset={toastOffset}

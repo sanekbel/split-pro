@@ -278,7 +278,7 @@ export const CurrencyConversionFields: React.FC<{ form: CurrencyConversionFormSt
           <div className="flex w-full max-w-60 items-end gap-2 sm:col-span-2">
             <div className="flex flex-col gap-2">
               <Label className="capitalize">{t('ui.expense.from')}</Label>
-              <Button variant="outline" className="text-base" disabled>
+              <Button variant="outline" className="h-11 w-16 rounded-xl text-base" disabled>
                 {currency}
               </Button>
             </div>
@@ -295,7 +295,7 @@ export const CurrencyConversionFields: React.FC<{ form: CurrencyConversionFormSt
             <div className="flex flex-col gap-2">
               <Label className="capitalize">{t('ui.expense.to')}</Label>
               {editingTargetCurrency ? (
-                <Button variant="outline" className="text-base" disabled>
+                <Button variant="outline" className="h-11 w-16 rounded-xl text-base" disabled>
                   {editingTargetCurrency}
                 </Button>
               ) : (
@@ -319,7 +319,9 @@ export const CurrencyConversionFields: React.FC<{ form: CurrencyConversionFormSt
           {/* Rate */}
           <div className="flex w-full max-w-60 items-start sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:h-full sm:flex-col sm:justify-between">
             <div className="flex w-1/2 flex-col gap-2 sm:w-full">
-              <Label className="capitalize">{t('currency_conversion.rate')}</Label>
+              <Label className="flex min-h-8 items-end capitalize">
+                {t('currency_conversion.rate')}
+              </Label>
               <div className="flex flex-col">
                 <Input
                   aria-label={t('currency_conversion.rate')}
@@ -327,21 +329,21 @@ export const CurrencyConversionFields: React.FC<{ form: CurrencyConversionFormSt
                   step={`0.${'0'.repeat(MAX_RATE_PRECISION - 1)}1`}
                   min={0}
                   value={rate}
-                  inputMode="numeric"
+                  inputMode="decimal"
                   onChange={onChangeRate}
                   disabled={isRatePending || currency === targetCurrency}
                 />
                 {currency !== targetCurrency && isRatePending && (
-                  <span className="pointer-events-none text-xs text-gray-500">
+                  <span className="text-muted-foreground pointer-events-none text-xs">
                     {t('currency_conversion.fetching_rate')}
                   </span>
                 )}
                 {Boolean(rate) && (
                   <>
-                    <span className="pointer-events-none text-xs text-gray-500">
+                    <span className="text-muted-foreground pointer-events-none text-xs">
                       1 {currency} = {Number(rate).toFixed(ratePrecision)} {targetCurrency}
                     </span>
-                    <span className="pointer-events-none text-xs text-gray-500">
+                    <span className="text-muted-foreground pointer-events-none text-xs">
                       1 {targetCurrency} = {(1 / Number(rate)).toFixed(ratePrecision)} {currency}
                     </span>
                   </>
@@ -349,7 +351,9 @@ export const CurrencyConversionFields: React.FC<{ form: CurrencyConversionFormSt
               </div>
             </div>
             <div className="flex w-1/2 flex-col items-end gap-2 sm:w-full sm:items-start">
-              <Label className="capitalize">{t('ui.expense.fetch_rate_date')}</Label>
+              <Label className="flex min-h-8 items-end text-right capitalize sm:text-left">
+                {t('ui.expense.fetch_rate_date')}
+              </Label>
               <div className="flex h-11 items-center justify-center">
                 <DateSelector
                   mode="single"

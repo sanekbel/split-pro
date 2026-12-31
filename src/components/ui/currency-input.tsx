@@ -98,7 +98,7 @@ const CurrencyInput: React.FC<
             type="button"
             size="icon"
             variant="secondary"
-            className={cn('hidden size-8 pointer-coarse:inline-flex', {
+            className={cn('tap-area hidden size-8 pointer-coarse:inline-flex', {
               'text-primary': useTextKeyboard,
             })}
             aria-label={t('expense_details.add_expense_details.expression_keyboard')}

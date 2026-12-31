@@ -9,12 +9,15 @@ import { keepPreviousSearchData, useSearch } from '~/hooks/useSearch';
 import { flattenPages, nextPageParam } from '~/utils/pagination';
 import MainLayout from '~/components/Layout/MainLayout';
 import { EntityAvatar } from '~/components/ui/avatar';
+import { CategoryTile } from '~/components/ui/categoryIcons';
+import { EmptyState } from '~/components/ui/empty-state';
+import { ListSkeleton } from '~/components/ui/skeleton';
 import { type NextPageWithUser } from '~/types';
 import { api } from '~/utils/api';
 import { type TFunction } from 'next-i18next';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { withI18nStaticProps } from '~/utils/i18n/server';
-import { RefreshCcwDot } from 'lucide-react';
+import { ReceiptText, RefreshCcwDot } from 'lucide-react';
 import { RecurringExpenseIndicator } from '~/components/Expense/RecurringExpenseIndicator';
 import { Button } from '~/components/ui/button';
 import React from 'react';
@@ -32,7 +35,7 @@ function getPaymentString(
   if (isDeleted) {
     return null;
   } else if (0n === expenseUserAmt) {
-    return <div className="text-sm text-gray-400">{t('ui.not_involved')}</div>;
+    return <div className="text-muted-foreground text-sm">{t('ui.not_involved')}</div>;
   } else if (isSettlement) {
     return (
       <div className="text-muted-foreground text-sm">
@@ -44,7 +47,7 @@ function getPaymentString(
   } else {
     return (
       <div
-        className={`${(currentUserId === paidBy) !== amount < 0n ? 'text-positive' : 'text-negative'} text-sm tabular-nums`}
+        className={`${(currentUserId === paidBy) !== amount < 0n ? 'text-positive' : 'text-negative'} text-sm font-semibold tabular-nums`}
       >
         {t(
           (currentUserId === paidBy) !== amount < 0n
@@ -70,14 +73,21 @@ const ActivityItem = React.memo(
       <Link
         href={`/expenses/${e.expenseId}`}
         key={e.expenseId}
-        className="group/expense active:bg-accent flex gap-3 px-4 py-3 [contain-intrinsic-size:auto_96px] [content-visibility:auto]"
+        className="group/expense active:bg-accent row-sep flex gap-3 px-4 py-3 [contain-intrinsic-size:auto_84px] [content-visibility:auto]"
       >
-        <div className="mt-1">
-          <EntityAvatar entity={e.expense.paidByUser} size={36} />
+        <div className="relative h-fit shrink-0">
+          <EntityAvatar entity={e.expense.paidByUser} size={40} />
+          {e.expense.splitType === SplitType.SETTLEMENT ? null : (
+            <CategoryTile
+              category={e.expense.category}
+              className="ring-card absolute -right-1 -bottom-1 size-5 rounded-md ring-2"
+              iconClassName="size-3"
+            />
+          )}
         </div>
-        <div>
+        <div className="min-w-0 flex-1">
           {e.expense.deletedByUser ? (
-            <p className="text-red-500 opacity-70">
+            <p className="text-muted-foreground line-through">
               {t('activity.user_deleted_expense', {
                 actor: e.expense.deletedByUser.id === currentUserId ? 'you' : 'other',
                 user: displayName(e.expense.deletedByUser),
@@ -85,7 +95,7 @@ const ActivityItem = React.memo(
               })}
             </p>
           ) : (
-            <p>
+            <p className="line-clamp-2 leading-snug [overflow-wrap:anywhere]">
               {t(
                 e.expense.paidByUser.id === currentUserId
                   ? e.expense.amount > 0n
@@ -169,9 +179,10 @@ const ActivityPage: NextPageWithUser = ({ user }) => {
             onChange={setSearchValue}
           />
           {!expensesQuery.isError && !expensesQuery.isPending && !expenseItems.length ? (
-            <div className="mt-[30vh] text-center text-gray-400">{t('ui.no_activity')}</div>
+            <EmptyState icon={ReceiptText} text={t('ui.no_activity')} />
           ) : null}
-          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+          {expensesQuery.isPending ? <ListSkeleton /> : null}
+          <div className="bg-card overflow-hidden rounded-2xl">
             <ActivityList items={expenseItems} currentUserId={user.id} />
           </div>
           <InfiniteScroll

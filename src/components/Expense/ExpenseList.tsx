@@ -7,7 +7,13 @@ import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import React, { useContext } from 'react';
 import { toast } from 'sonner';
-import { CategoryIcon, CurrencyConversionIcon, SettleupIcon } from '~/components/ui/categoryIcons';
+import {
+  CategoryTile,
+  CurrencyConversionIcon,
+  SettleupIcon,
+  TransferTile,
+} from '~/components/ui/categoryIcons';
+import { ListSkeleton } from '~/components/ui/skeleton';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { cn } from '~/lib/utils';
 import type { ExpenseRouter } from '~/server/api/routers/expense';
@@ -36,7 +42,15 @@ export const ExpenseList: React.FC<{
   const { i18n, t } = useTranslationWithUtils();
   const cutoff = useContext(BalanceDateContext);
 
-  if (!isLoading && expenses.length === 0) {
+  if (isLoading && 0 === expenses.length) {
+    return (
+      <div className="mt-4">
+        <ListSkeleton rows={4} />
+      </div>
+    );
+  }
+
+  if (0 === expenses.length) {
     return <NoExpenses />;
   }
 
@@ -74,9 +88,9 @@ export const ExpenseList: React.FC<{
             <Link
               href={`/${isGroup ? 'groups' : 'balances'}/${contactId}/expenses/${e.id}`}
               className={cn(
-                'group/expense bg-card active:bg-accent flex min-h-16 items-center justify-between gap-3 px-4 py-2.5',
+                'group/expense bg-card active:bg-accent flex min-h-[4.25rem] items-center justify-between gap-3 px-4 py-2.5',
                 isFirstOfMonth && 'rounded-t-2xl',
-                isLastOfMonth ? 'rounded-b-2xl' : 'border-b',
+                isLastOfMonth ? 'rounded-b-2xl' : 'row-sep',
                 isFuture && 'opacity-50 grayscale',
               )}
               title={isFuture ? t('expense_list.future_expense') : undefined}
@@ -134,9 +148,9 @@ const Expense: ExpenseComponent = ({ e, userId }) => {
   return (
     <>
       <div className="flex min-w-0 items-center gap-3">
-        <CategoryIcon category={e.category} className="text-muted-foreground size-5 shrink-0" />
+        <CategoryTile category={e.category} />
         <div className="min-w-0 pe-1">
-          <p className="truncate">{e.name}</p>
+          <p className="truncate text-[17px]">{e.name}</p>
           <p className="text-muted-foreground truncate text-[13px]">
             <ExpenseDate e={e} />
             {t(e.amount < 0n ? 'expense_list.user_received' : 'expense_list.user_paid', {
@@ -150,11 +164,11 @@ const Expense: ExpenseComponent = ({ e, userId }) => {
       <div className="min-w-10 shrink-0">
         {youPaid || 0n !== yourExpenseAmount ? (
           <>
-            <div className={`text-right text-xs ${youPaid ? 'text-positive' : 'text-negative'}`}>
+            <div className="text-muted-foreground text-right text-xs">
               {t(youPaid ? 'ui.expense.statements.you_lent' : 'ui.expense.statements.you_owe')}
             </div>
             <div
-              className={`xs:max-w-full max-w-32 truncate text-right font-medium tabular-nums ${youPaid ? 'text-positive' : 'text-negative'}`}
+              className={`xs:max-w-full max-w-32 truncate text-right text-[17px] font-semibold tabular-nums ${youPaid ? 'text-positive' : 'text-negative'}`}
             >
               {toUIString(yourExpenseAmount)}
             </div>
@@ -179,7 +193,7 @@ const Settlement: ExpenseComponent = ({ e, userId }) => {
 
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <SettleupIcon className="text-muted-foreground size-5 shrink-0" />
+      <TransferTile Icon={SettleupIcon} />
       <div className="min-w-0">
         <p className="line-clamp-2">
           {t('expense_list.settlement', {
@@ -217,7 +231,7 @@ const CurrencyConversion: ExpenseComponent = ({ e, userId }) => {
 
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <CurrencyConversionIcon className="text-muted-foreground size-5 shrink-0" />
+      <TransferTile Icon={CurrencyConversionIcon} className="bg-secondary text-muted-foreground" />
       <div className="min-w-0">
         <p className="truncate">
           {getCurrencyHelpersCached(e.currency).toUIString(e.amount)} ➡️{' '}

@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
-import { LoadingSpinner } from '../ui/spinner';
+import { ListSkeleton } from '../ui/skeleton';
 
 interface MainLayoutProps {
   title?: React.ReactNode;
@@ -97,8 +97,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           )}
           <div className="page-enter px-4">
             {loading ? (
-              <div className="mt-10 flex justify-center">
-                <LoadingSpinner className="text-primary" />
+              <div role="status" aria-label={t('pagination.loading')}>
+                <ListSkeleton hero={'/groups' !== currentPath} />
               </div>
             ) : (
               children
@@ -130,9 +130,12 @@ const NavItemDesktop: React.FC<NavItemProps> = ({ title, Icon, link, currentPath
 
   return (
     <Link href={link} className={clsx('flex w-[150px] items-center gap-2 py-4')}>
-      <Icon className={clsx('h-7 w-7', isActive ? 'text-cyan-500' : 'text-gray-600')} />
+      <Icon className={clsx('h-7 w-7', isActive ? 'text-primary' : 'text-muted-foreground')} />
       <span
-        className={clsx('capitalize', isActive ? 'font-medium text-cyan-500' : 'text-gray-500')}
+        className={clsx(
+          'capitalize',
+          isActive ? 'text-primary font-medium' : 'text-muted-foreground',
+        )}
       >
         {title}
       </span>

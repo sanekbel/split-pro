@@ -42,10 +42,10 @@ export const PayerSelectionForm: React.FC<PropsWithChildren> = ({ children }) =>
     <AppDrawer
       trigger={children}
       title={t(`ui.expense.${isNegative ? 'received_by' : 'paid_by'}`)}
-      className="h-[70vh]"
+      className="h-auto max-h-[80vh] min-h-[40vh]"
       shouldCloseOnAction
     >
-      <div className="flex flex-col gap-6 overflow-auto">
+      <div className="bg-card flex flex-col overflow-hidden rounded-2xl">
         {participants.map((participant) => (
           <PayerRow key={participant.id} p={participant} isPaying={participant.id === paidBy?.id} />
         ))}
@@ -62,12 +62,15 @@ const PayerRow = ({ p, isPaying }: { p: Participant; isPaying: boolean }) => {
   const onClick = useCallback(() => setPaidBy(p), [p, setPaidBy]);
 
   return (
-    <AppDrawerClose className="flex items-center justify-between px-2" onClick={onClick}>
-      <div className="flex min-w-0 items-center gap-1">
-        <EntityAvatar entity={p} size={30} />
-        <p className="ml-4 truncate">{displayName(p, currentUser?.id)}</p>
+    <AppDrawerClose
+      className="active:bg-accent row-sep flex min-h-14 items-center justify-between px-4 text-left"
+      onClick={onClick}
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <EntityAvatar entity={p} size={40} />
+        <p className="truncate">{displayName(p, currentUser?.id)}</p>
       </div>
-      {isPaying ? <Check className="h-6 w-6 text-cyan-500" /> : null}
+      {isPaying ? <Check className="text-primary size-5" /> : null}
     </AppDrawerClose>
   );
 };
@@ -284,10 +287,10 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
   );
 
   return (
-    <div className="mt-4 flex flex-col gap-6 px-2">
+    <div className="mt-4 flex flex-col gap-4">
       <p
         className={cn(
-          canSplitScreenClosed ? 'text-gray-300' : 'text-red-500',
+          canSplitScreenClosed ? 'text-foreground text-[17px] font-medium' : 'text-red-500',
           'wrap-break-words min-h-6 flex-1 text-center',
         )}
       >
@@ -312,23 +315,25 @@ const SplitSection: React.FC<SplitSectionProps> = (props) => {
       {isBoolean && (
         <Button
           variant="outline"
-          className="mx-auto h-8 w-fit gap-2 p-2 text-gray-500"
+          className="text-muted-foreground mx-auto h-9 w-fit gap-2 rounded-full px-4"
           onClick={selectAll}
         >
           {allSelected ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
           <span className="text-sm">{t('actors.all')}</span>
         </Button>
       )}
-      {participants.map((p) => (
-        <ParticipantRow
-          key={p.id}
-          p={p}
-          share={splitShares[p.id]?.[splitType]}
-          currency={currency}
-          onToggleBoolean={onToggleBoolean}
-          {...props}
-        />
-      ))}
+      <div className="bg-card overflow-hidden rounded-2xl">
+        {participants.map((p) => (
+          <ParticipantRow
+            key={p.id}
+            p={p}
+            share={splitShares[p.id]?.[splitType]}
+            currency={currency}
+            onToggleBoolean={onToggleBoolean}
+            {...props}
+          />
+        ))}
+      </div>
     </div>
   );
 };
@@ -398,31 +403,34 @@ const ParticipantRow = ({
   return (
     <div
       key={p.id}
-      className={clsx('flex items-center justify-between', isBoolean && 'cursor-pointer')}
+      className={clsx(
+        'row-sep flex min-h-15 items-center justify-between gap-2 px-4 py-2',
+        isBoolean && 'cursor-pointer',
+      )}
       onClick={onClick}
     >
       <UserAndAmount user={p} currency={currency} />
       {isBoolean ? (
         0n !== share ? (
-          <Check className="h-6 w-6 text-cyan-500" />
+          <Check className="text-primary size-5" />
         ) : null
       ) : isCurrency ? (
-        <div className="flex w-1/2 items-center gap-1">
+        <div className="flex w-32 shrink-0 items-center gap-1">
           <CurrencyInput
             strValue={shareStr}
             currency={currency}
-            className="ml-2 text-right"
+            className="bg-secondary border-0 text-right text-base"
             onValueChange={onCurrencyInputValueChange}
           />
         </div>
       ) : (
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <p className="text-xs">{prefix}</p>
           <Input
             type="number"
             value={shareStr}
             inputMode="decimal"
-            className="ml-2 w-20 text-lg"
+            className="bg-secondary ml-2 w-20 border-0 text-right text-lg"
             placeholder="0"
             min={0}
             step={step ?? 0.01}
@@ -449,15 +457,14 @@ export const UserAndAmount: React.FC<{ user: Participant; currency: CurrencyCode
   const shareAmount = paidBy?.id === user.id ? (user.amount ?? 0n) - amount : user.amount;
 
   return (
-    <div className="flex h-11 min-w-0 flex-1 items-center gap-2">
-      <EntityAvatar entity={user} size={30} />
+    <div className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
+      <EntityAvatar entity={user} size={40} />
       <div className="flex min-w-0 flex-col">
-        <p className="truncate">{displayName(user, currentUser?.id)}</p>
+        <p className="line-clamp-2 leading-tight break-words">
+          {displayName(user, currentUser?.id)}
+        </p>
         <p
-          className={cn(
-            canSplitScreenClosed || 'hidden',
-            'max-w-18 truncate text-sm text-gray-400',
-          )}
+          className={cn(canSplitScreenClosed || 'hidden', 'text-muted-foreground truncate text-sm')}
         >
           {paidBy && 0n < (shareAmount ?? 0n) ? '-' : ''} {toUIString(shareAmount)}
         </p>

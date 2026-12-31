@@ -5,7 +5,7 @@ import React, { useCallback, useMemo } from 'react';
 import { useTranslation } from 'next-i18next';
 import { toast } from 'sonner';
 
-import { extractTemplateExpenseId } from '~/lib/cron';
+import { extractTemplateExpenseId } from '~/lib/recurrenceJob';
 import { api } from '~/utils/api';
 
 import { Button } from '../ui/button';
@@ -76,8 +76,12 @@ export const DeleteExpense: React.FC<DeleteExpenseProps> = ({ expenseId, recurre
       loading={deleteExpenseMutation.isPending}
       variant="destructive"
     >
-      <Button variant="ghost">
-        <Trash2 className="text-red-400" size={23} />
+      <Button
+        variant="ghost"
+        className="size-11 p-0"
+        aria-label={t('expense_details.delete_expense_details.title')}
+      >
+        <Trash2 className="size-5 text-red-500" />
       </Button>
     </SimpleConfirmationDialog>
   );

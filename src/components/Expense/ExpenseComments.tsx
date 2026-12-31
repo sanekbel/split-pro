@@ -23,7 +23,6 @@ import {
 } from '../ui/input-group';
 import { Message, MessageAvatar, MessageContent, MessageGroup, MessageHeader } from '../ui/message';
 import { Button } from '../ui/button';
-import { Separator } from '../ui/separator';
 import { Textarea } from '../ui/textarea';
 
 type Expense = NonNullable<RouterOutputs['expense']['getExpenseDetails']>;
@@ -78,8 +77,7 @@ export const ExpenseComments = ({ expense, userId }: { expense: Expense; userId:
   }, []);
 
   return (
-    <section className="mt-8 flex flex-col gap-4 pb-6" aria-label={t('comments.title')}>
-      <Separator />
+    <section className="mt-4 flex flex-col gap-4 pb-6" aria-label={t('comments.title')}>
       {groups.map((comments) => {
         const author = comments[0];
         if (!author) {
@@ -209,7 +207,7 @@ export const ExpenseComments = ({ expense, userId }: { expense: Expense; userId:
             void save();
           }}
         >
-          <InputGroup data-disabled={pending}>
+          <InputGroup data-disabled={pending} className="bg-card rounded-2xl border-0">
             <InputGroupTextarea
               id="new-expense-comment"
               aria-label={t('comments.add')}
@@ -231,7 +229,7 @@ export const ExpenseComments = ({ expense, userId }: { expense: Expense; userId:
               }}
               placeholder={t('comments.placeholder')}
               maxLength={5000}
-              rows={3}
+              rows={2}
               readOnly={pending}
               className="px-4"
             />
@@ -240,6 +238,7 @@ export const ExpenseComments = ({ expense, userId }: { expense: Expense; userId:
                 type="submit"
                 variant="default"
                 size="icon-sm"
+                className="tap-area size-9 rounded-full"
                 aria-label={t('comments.post')}
                 title={t('comments.post')}
                 disabled={pending || !note.trim()}
