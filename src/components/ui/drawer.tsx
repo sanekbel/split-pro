@@ -61,16 +61,16 @@ function DrawerContent({
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          'group/drawer-content bg-background fixed z-50 flex h-auto flex-col',
+          'group/drawer-content bg-sheet fixed z-50 flex h-auto flex-col',
           'data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-lg data-[vaul-drawer-direction=top]:border-b',
-          'data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-2xl data-[vaul-drawer-direction=bottom]:border-t',
+          'data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-[1.75rem]',
           'data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm',
           'data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm',
           className,
         )}
         {...props}
       >
-        <div className="bg-muted mx-auto mt-2 hidden h-1.5 w-10 shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+        <div className="bg-foreground/20 mx-auto mt-2.5 hidden h-1 w-9 shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>
@@ -148,6 +148,13 @@ export const AppDrawerClose: React.FC<React.ComponentProps<'button'> & { asChild
     return <DialogClose {...props} />;
   }
   return <DrawerClose {...props} />;
+};
+
+/** The sheet starts moving on the tap itself, its content renders right behind in small slices. */
+const DeferredDrawerBody: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const isReady = React.useDeferredValue(true, false);
+
+  return <div>{isReady ? children : null}</div>;
 };
 
 interface AppDrawerProps {
@@ -263,7 +270,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
                 ) : (
                   <DialogClose
                     onClick={actionOnClick}
-                    className="bg-primary w-[100px] rounded-md py-2 text-sm text-black disabled:opacity-50"
+                    className="bg-primary text-primary-foreground w-[100px] rounded-xl py-2 text-sm disabled:opacity-50"
                     disabled={actionDisabled}
                   >
                     {actionTitle}
@@ -290,11 +297,11 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
         </DrawerTrigger>
         <DrawerContent className={className} aria-describedby={undefined}>
           <div className="overflow-auto p-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-2">
               {leftAction ? (
                 <Button
                   variant="ghost"
-                  className="text-primary px-0 text-left"
+                  className="text-primary h-11 justify-self-start px-0 text-base"
                   onClick={leftActionOnClick}
                   asChild={shouldCloseOnLeftAction ?? shouldCloseOnLeftAction === undefined}
                 >
@@ -307,12 +314,12 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
               ) : (
                 <div className="w-10" />
               )}
-              <DrawerTitle>{title}</DrawerTitle>
+              <DrawerTitle className="text-center text-[17px]">{title}</DrawerTitle>
               {actionTitle ? (
                 !shouldCloseOnAction ? (
                   <Button
                     variant="ghost"
-                    className="text-primary h-11 px-0"
+                    className="text-primary h-11 justify-self-end px-0 text-base font-semibold"
                     onClick={actionOnClick}
                     disabled={actionDisabled}
                   >
@@ -321,7 +328,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
                 ) : (
                   <DrawerClose
                     onClick={actionOnClick}
-                    className="text-primary h-11 text-base font-medium disabled:opacity-50"
+                    className="text-primary h-11 justify-self-end text-base font-semibold disabled:opacity-50"
                     disabled={actionDisabled}
                   >
                     {actionTitle}
@@ -331,7 +338,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
                 <div className="w-10"> </div>
               )}
             </div>
-            <div>{children}</div>
+            <DeferredDrawerBody>{children}</DeferredDrawerBody>
           </div>
         </DrawerContent>
       </Drawer>

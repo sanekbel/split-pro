@@ -168,7 +168,7 @@ export const ConvertibleBalance: React.FC<ConvertibleBalanceProps> = ({
   }, [shouldShowAll, balances, ratesQuery, selectedCurrency, t, setSelectedCurrency]);
 
   if (0 === balances.length) {
-    return <AmountDisplay className={className} amount={0n} currency="USD" />;
+    return <AmountDisplay withText={withText} className={className} amount={0n} currency="USD" />;
   }
 
   // If only one currency, no conversion needed, unless different preference exists
@@ -275,20 +275,18 @@ const AmountDisplay: React.FC<{
   const { t, getCurrencyHelpersCached } = useTranslationWithUtils();
 
   if (amount === 0n) {
-    return <span className={cn('text-muted-foreground', className)}>{t('ui.settled_up')}</span>;
+    return (
+      <span className={cn('text-muted-foreground', className, withText && 'text-sm font-normal')}>
+        {t('ui.settled_up')}
+      </span>
+    );
   }
 
   const isPositive = amount > 0n;
   return (
     <div>
       {withText && (
-        <div
-          className={cn(
-            'text-right text-xs',
-            isPositive ? 'text-positive' : 'text-negative',
-            className,
-          )}
-        >
+        <div className="text-muted-foreground text-right text-xs">
           {t(`ui.expense.statements.${isPositive ? 'you_lent' : 'you_owe'}`)}
         </div>
       )}
@@ -298,7 +296,10 @@ const AmountDisplay: React.FC<{
         <AnimatedAmount
           key={currency}
           amount={amount}
-          format={(value) => getCurrencyHelpersCached(currency).toUIString(value, signed)}
+          format={(value) =>
+            // A true minus sign is as wide as the digits and sits closer to them.
+            getCurrencyHelpersCached(currency).toUIString(value, signed).replace('-', '−')
+          }
         />
         {hasMore && `+`}
       </span>

@@ -1,5 +1,13 @@
 import { TRPCClientError } from '@trpc/client';
-import { Landmark, MessageSquare, RefreshCcwDot, Users, Wallet, X } from 'lucide-react';
+import {
+  ChevronRight,
+  Landmark,
+  MessageSquare,
+  RefreshCcwDot,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
 import { useRouter } from 'next/router';
 import React, { useCallback } from 'react';
 
@@ -334,7 +342,7 @@ export const AddOrEditExpensePage: React.FC<{
             {expenseId ? t('actions.edit_expense') : t('actions.add_expense')}
           </h1>
           <Button
-            className="h-11 justify-self-end rounded-full px-5 text-base"
+            className="disabled:bg-secondary disabled:text-muted-foreground h-11 justify-self-end rounded-full px-5 text-base disabled:opacity-100"
             loading={addExpenseMutation.isPending || isFileUploading}
             disabled={!canSave}
             onClick={addExpense}
@@ -361,7 +369,7 @@ export const AddOrEditExpensePage: React.FC<{
                 hideSymbol
                 onValueChange={onUpdateAmount}
                 rightIcon={currencyConversionComponent}
-                className="h-14 border-0 bg-transparent px-0 text-right text-4xl font-semibold tabular-nums placeholder:text-4xl focus-visible:ring-0 md:text-4xl"
+                className="placeholder:text-muted-foreground/40 h-14 border-0 bg-transparent px-0 text-right text-[2.75rem] font-bold tracking-tight tabular-nums placeholder:text-[2.75rem] focus-visible:ring-0 md:text-[2.75rem]"
                 autoFocus
               />
             </div>
@@ -371,7 +379,7 @@ export const AddOrEditExpensePage: React.FC<{
                 placeholder={t('expense_details.add_expense_details.description_placeholder')}
                 value={description}
                 onChange={handleDescriptionChange}
-                className="border-0 bg-transparent px-0 text-base focus-visible:ring-0 md:text-base"
+                className="border-0 bg-transparent px-0 text-[17px] focus-visible:ring-0 md:text-[17px]"
               />
             </div>
           </div>
@@ -381,17 +389,18 @@ export const AddOrEditExpensePage: React.FC<{
               <Button variant="ghost" className={rowClassName}>
                 <Wallet className={rowIconClassName} />
                 {t(`ui.expense.${isNegative ? 'received_by' : 'paid_by'}`)}
-                <span className="text-primary ml-auto min-w-0 truncate">
+                <span className="text-muted-foreground ml-auto min-w-0 truncate">
                   {paidBy?.id === currentUser?.id
                     ? t(`ui.expense.${isNegative ? 'recipient' : 'payer'}.current_user`)
                     : displayName(paidBy)}
                 </span>
+                <ChevronRight className="text-muted-foreground size-4 shrink-0 opacity-60" />
               </Button>
             </PayerSelectionForm>
             <SplitExpenseForm>
               <Button variant="ghost" className={rowClassName} disabled={!amount}>
                 <Users className={rowIconClassName} />
-                <span className="text-primary min-w-0 truncate first-letter:uppercase">
+                <span className="min-w-0 truncate first-letter:uppercase">
                   {generateSplitDescription(
                     splitType,
                     participants,
@@ -401,6 +410,7 @@ export const AddOrEditExpensePage: React.FC<{
                     isNegative,
                   )}
                 </span>
+                <ChevronRight className="text-muted-foreground ml-auto size-4 shrink-0 opacity-60" />
               </Button>
             </SplitExpenseForm>
           </div>

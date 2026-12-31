@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { Prisma, type PrismaClient } from '@prisma/client';
 
-import { extractTemplateExpenseId } from '~/lib/cron';
+import { extractTemplateExpenseId } from '~/lib/recurrenceJob';
 
 import { deleteAccountAvatar } from './deleteAccountAvatar';
 

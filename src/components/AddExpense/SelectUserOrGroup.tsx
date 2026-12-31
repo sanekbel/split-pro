@@ -222,12 +222,12 @@ export const SelectUserOrGroup: React.FC<{
             <div className="text-muted-foreground px-4 pt-4 pb-2 text-sm font-medium">
               {t('actors.friends')}
             </div>
-            <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <div className="bg-card overflow-hidden rounded-2xl">
               {filteredFriends.map((f) => (
                 <button
                   disabled={adding}
                   key={f.id}
-                  className="active:bg-accent flex min-h-16 w-full items-center justify-between px-4 py-2.5"
+                  className="active:bg-accent row-sep flex min-h-16 w-full items-center justify-between px-4 py-2.5"
                   onClick={() => handleFriendClick(f)}
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -236,7 +236,7 @@ export const SelectUserOrGroup: React.FC<{
                   </div>
                   {participants.some((p) => p.id === f.id) ? (
                     <div>
-                      <CheckIcon className="text-primary h-4 w-4" />
+                      <CheckIcon className="text-primary size-5" />
                     </div>
                   ) : null}
                 </button>
@@ -250,12 +250,12 @@ export const SelectUserOrGroup: React.FC<{
             <div className="text-muted-foreground px-4 pt-4 pb-2 text-sm font-medium">
               {t('actors.other_users')}
             </div>
-            <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <div className="bg-card overflow-hidden rounded-2xl">
               {filteredOtherUsers.map((f) => (
                 <button
                   disabled={adding}
                   key={f.id}
-                  className="active:bg-accent flex min-h-16 w-full items-center justify-between px-4 py-2.5"
+                  className="active:bg-accent row-sep flex min-h-16 w-full items-center justify-between px-4 py-2.5"
                   onClick={() => handleFriendClick(f)}
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -264,7 +264,7 @@ export const SelectUserOrGroup: React.FC<{
                   </div>
                   {participants.some((p) => p.id === f.id) ? (
                     <div>
-                      <CheckIcon className="text-primary h-4 w-4" />
+                      <CheckIcon className="text-primary size-5" />
                     </div>
                   ) : null}
                 </button>
@@ -279,16 +279,16 @@ export const SelectUserOrGroup: React.FC<{
             <div className="text-muted-foreground px-4 pt-4 pb-2 text-sm font-medium">
               {t('actors.groups')}
             </div>
-            <div className="bg-card flex flex-col divide-y overflow-hidden rounded-2xl">
+            <div className="bg-card flex flex-col overflow-hidden rounded-2xl">
               {filteredGroups.map((g) => (
                 <button
                   disabled={adding}
                   key={g.groupId}
-                  className="active:bg-accent min-h-16 px-4 py-2.5"
+                  className="active:bg-accent row-sep min-h-16 px-4 py-2.5"
                   onClick={() => onGroupSelect(g.group)}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <EntityAvatar entity={g.group} size={40} />
+                    <EntityAvatar entity={g.group} size={40} kind="group" />
                     <p className="truncate">{g.group.name}</p>
                   </div>
                 </button>
@@ -309,7 +309,7 @@ export const SelectUserOrGroup: React.FC<{
               height={250}
             />
             {emptyReason ? (
-              <p className="text-center text-sm text-gray-400">
+              <p className="text-muted-foreground text-center text-sm">
                 {t(`ui.people_list_empty.${emptyReason}`)}
               </p>
             ) : null}

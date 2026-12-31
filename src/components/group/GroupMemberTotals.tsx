@@ -84,9 +84,9 @@ const GroupMemberTotals: React.FC<GroupMemberTotalsProps> = ({ groupId, defaultC
   return (
     <div className="mt-8">
       <p className="font-semibold">{t('group_details.group_statistics.per_person')}</p>
-      <div className="mt-2 flex flex-col gap-3">
+      <div className="bg-card mt-2 flex flex-col overflow-hidden rounded-2xl">
         {members.map(({ user, totals }) => (
-          <div key={user.id} className="flex items-center gap-3">
+          <div key={user.id} className="row-sep flex items-center gap-3 px-4 py-3">
             <EntityAvatar entity={user} />
             <div className="min-w-0">
               <p className="truncate">{displayName(user)}</p>

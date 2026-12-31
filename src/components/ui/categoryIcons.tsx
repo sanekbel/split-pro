@@ -52,6 +52,8 @@ import {
 } from 'lucide-react';
 
 import { type CategoryItem, DEFAULT_CATEGORY } from '~/lib/category';
+import { categoryHue, tileHue } from '~/lib/tileColor';
+import { cn } from '~/lib/utils';
 
 export const CategoryIcons: Record<CategoryItem, LucideIcon> = {
   games: Gamepad2,
@@ -115,3 +117,44 @@ export const CategoryIcon: React.FC<{ category?: string; splitType?: SplitType }
 
   return <Icon {...props} />;
 };
+
+/** A category icon on a square of its section's colour. */
+export const CategoryTile: React.FC<{
+  category?: string;
+  className?: string;
+  iconClassName?: string;
+}> = ({ category = DEFAULT_CATEGORY, className, iconClassName }) => {
+  const hue = categoryHue(category);
+
+  return (
+    <span
+      className={cn(
+        'flex size-10 shrink-0 items-center justify-center rounded-xl',
+        undefined === hue ? 'bg-secondary text-muted-foreground' : 'tile',
+        className,
+      )}
+      style={undefined === hue ? undefined : tileHue(hue)}
+    >
+      <CategoryIcon
+        category={category}
+        strokeWidth={1.75}
+        className={cn('size-5', iconClassName)}
+      />
+    </span>
+  );
+};
+
+/** The same square for entries that are not purchases: settlements and conversions. */
+export const TransferTile: React.FC<{ Icon: LucideIcon; className?: string }> = ({
+  Icon,
+  className,
+}) => (
+  <span
+    className={cn(
+      'bg-positive/12 text-positive flex size-10 shrink-0 items-center justify-center rounded-xl',
+      className,
+    )}
+  >
+    <Icon strokeWidth={1.75} className="size-5" />
+  </span>
+);

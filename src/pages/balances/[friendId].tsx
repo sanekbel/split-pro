@@ -101,7 +101,8 @@ const FriendPage: NextPageWithUser = ({ user }) => {
             >
               <ChevronLeftIcon className="size-6" />
             </Link>
-            <p className="truncate text-lg font-semibold">{displayName(friendQuery.data)}</p>
+            {friendQuery.data ? <EntityAvatar entity={friendQuery.data} size={28} /> : null}
+            <p className="ml-2 truncate text-lg font-semibold">{displayName(friendQuery.data)}</p>
           </div>
         }
         actions={
@@ -205,7 +206,7 @@ const FriendPage: NextPageWithUser = ({ user }) => {
       >
         {!friendQuery.data ? null : (
           <div className="mb-6 transition-discrete starting:opacity-0">
-            <div className="bg-card rounded-2xl p-4">
+            <div className="bg-card rounded-2xl p-5">
               <CumulatedBalances entityId={friendQuery.data.id} balances={aggregatedBalances} />
             </div>
             <EntityActions

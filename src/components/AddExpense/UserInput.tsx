@@ -74,7 +74,7 @@ export const UserInput: React.FC<{
     <div className="flex min-h-11 flex-wrap items-center gap-2">
       {group ? (
         <div className="bg-secondary flex h-11 items-center gap-2 rounded-full pl-1.5">
-          <EntityAvatar entity={group} size={30} />
+          <EntityAvatar entity={group} size={30} kind="group" />
           <p className="text-sm font-medium">{group.name}</p>
           {isEditing ? <span className="w-2" /> : <RemoveChipButton onClick={removeGroup} />}
         </div>

@@ -18,14 +18,18 @@ import { api } from '~/utils/api';
 import { CurrencyConversion } from '../Friend/CurrencyConversion';
 import { EntityAvatar } from '../ui/avatar';
 import { Button } from '../ui/button';
-import { CategoryIcon } from '../ui/categoryIcons';
-import { Separator } from '../ui/separator';
+import { CategoryTile } from '../ui/categoryIcons';
 import { ExpenseComments } from './ExpenseComments';
 import { Receipt } from './Receipt';
 import { RecurrencePreview } from './RecurrencePreview';
 import { SettleUpDrawer } from '../Settlement/SettleUpDrawer';
 
 type ExpenseDetailsOutput = NonNullable<inferRouterOutputs<ExpenseRouter>['getExpenseDetails']>;
+
+const participantRowClassName =
+  'row-sep text-muted-foreground flex min-h-[4.25rem] flex-wrap items-center gap-x-1.5 gap-y-1 px-4 py-2.5 text-[15px]';
+const participantLinkClassName =
+  'text-foreground mr-1 inline-flex max-w-full min-w-0 items-center gap-3 font-medium';
 
 interface ExpenseDetailsProps {
   user: NextUser;
@@ -40,24 +44,28 @@ const ExpenseDetails: React.FC<ExpenseDetailsProps> = ({ user, expense }) => {
 
   return (
     <>
-      <div className="mb-4 flex items-start justify-between gap-2">
-        <div className="flex items-start gap-4">
-          <div className="rounded-lg border p-2 text-xl">
-            <CategoryIcon category={expense.category} className="text-gray-400" size={24} />
-          </div>
-          <div className="flex flex-col gap-2">
+      <div className="bg-card flex items-start justify-between gap-2 rounded-2xl p-5">
+        <div className="flex min-w-0 items-start gap-4">
+          <CategoryTile
+            category={expense.category}
+            className="size-12 rounded-2xl"
+            iconClassName="size-6"
+          />
+          <div className="flex min-w-0 flex-col gap-1">
             <div className="flex w-full items-center gap-2">
-              <p>{expense.name}</p>
+              <p className="min-w-0 text-[17px] font-medium break-words">{expense.name}</p>
               {expense.transactionId && <Landmark className="text-positive h-4 w-4" />}
             </div>
-            <p className="text-2xl font-semibold">{toUIString(expense.amount)}</p>
+            <p className="mb-1 text-[2rem] leading-tight font-bold tracking-tight tabular-nums">
+              {toUIString(expense.amount)}
+            </p>
             {!isSameDay(expense.expenseDate, expense.createdAt) ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-muted-foreground text-[13px]">
                 {toUIDate(expense.expenseDate, { year: true })}
               </p>
             ) : null}
             {expense.updatedByUser ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-muted-foreground text-[13px]">
                 {t('expense_metadata.edited_by', {
                   actor: expense.updatedByUser.id === user.id ? 'you' : 'other',
                   user: displayName(expense.updatedByUser),
@@ -74,7 +82,7 @@ const ExpenseDetails: React.FC<ExpenseDetailsProps> = ({ user, expense }) => {
                 })}
               </p>
             ) : (
-              <p className="text-sm text-gray-500">
+              <p className="text-muted-foreground text-[13px]">
                 {t('expense_metadata.added_by', {
                   actor: expense.addedByUser.id === user.id ? 'you' : 'other',
                   user: displayName(expense.addedByUser),
@@ -88,54 +96,55 @@ const ExpenseDetails: React.FC<ExpenseDetailsProps> = ({ user, expense }) => {
               </Link>
             ) : null}
             {expense.group ? (
-              <Link href={`/groups/${expense.group.id}`}>
-                <Button variant="outline" size="sm" className="mt-2 gap-2">
-                  <div className="relative">
-                    <Users className="size-4" />
-                    {expense.group.simplifyDebts && (
-                      <Merge className="absolute -top-1 -right-1 size-2" />
-                    )}
-                  </div>
-                  {expense.group.name}
-                </Button>
+              <Link
+                href={`/groups/${expense.group.id}`}
+                className="bg-secondary pressable mt-2 flex h-9 max-w-full items-center gap-2 self-start rounded-full px-3 text-sm font-medium"
+              >
+                <span className="relative shrink-0">
+                  <Users className="size-4" />
+                  {expense.group.simplifyDebts && (
+                    <Merge className="absolute -top-1 -right-1 size-2" />
+                  )}
+                </span>
+                <span className="truncate">{expense.group.name}</span>
               </Link>
             ) : null}
           </div>
         </div>
         <div>{expense.fileKey ? <Receipt fileKey={expense.fileKey} /> : null}</div>
       </div>
-      <Separator />
-      <div className="mt-10 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Trans
-          t={t}
-          i18nKey={
-            0n > expense.amount ? 'expense_participant.received' : 'expense_participant.paid'
-          }
-          values={{ actor: expense.paidByUser.id === user.id ? 'you' : 'other' }}
-          components={{
-            person: (
-              <Link
-                href={
-                  expense.paidByUser.id === user.id
-                    ? '/balances'
-                    : `/balances/${expense.paidByUser.id}`
-                }
-              >
-                <Button variant="outline" size="sm" className="gap-2 px-2">
-                  <EntityAvatar entity={expense.paidByUser} size={25} />
-                  <span>{displayName(expense.paidByUser, user.id)}</span>
-                </Button>
-              </Link>
-            ),
-            amount: (
-              <span className={0n < expense.amount ? 'text-negative' : 'text-positive'}>
-                {toUIString(expense.amount)}
-              </span>
-            ),
-          }}
-        />
-      </div>
-      <div className="mt-4 ml-14 flex flex-col gap-4">
+      <div className="bg-card mt-4 overflow-hidden rounded-2xl">
+        <div className={participantRowClassName}>
+          <Trans
+            t={t}
+            i18nKey={
+              0n > expense.amount ? 'expense_participant.received' : 'expense_participant.paid'
+            }
+            values={{ actor: expense.paidByUser.id === user.id ? 'you' : 'other' }}
+            components={{
+              person: (
+                <Link
+                  href={
+                    expense.paidByUser.id === user.id
+                      ? '/balances'
+                      : `/balances/${expense.paidByUser.id}`
+                  }
+                  className={participantLinkClassName}
+                >
+                  <EntityAvatar entity={expense.paidByUser} size={40} />
+                  <span className="min-w-0 truncate">
+                    {displayName(expense.paidByUser, user.id)}
+                  </span>
+                </Link>
+              ),
+              amount: (
+                <span className="text-foreground font-semibold tabular-nums">
+                  {toUIString(expense.amount)}
+                </span>
+              ),
+            }}
+          />
+        </div>
         {expense.expenseParticipants
           .filter((participant) => 0n !== participant.amount)
           .map((participant) => (
@@ -194,22 +203,31 @@ const ExpenseParticipantEntry: React.FC<{
   };
 
   return (
-    <div key={participant.userId} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+    <div className={participantRowClassName}>
       <Trans
         t={t}
         i18nKey={getI18nKey()}
         values={{ actor: isCurrentUser ? 'you' : 'other' }}
         components={{
           person: (
-            <Link href={isCurrentUser ? '/balances' : `/balances/${participant.userId}`}>
-              <Button variant="outline" size="sm" className="gap-2 px-2">
-                <EntityAvatar entity={participant.user} size={25} />
-                <span>{displayName(participant.user, userId)}</span>
-              </Button>
+            <Link
+              href={isCurrentUser ? '/balances' : `/balances/${participant.userId}`}
+              className={participantLinkClassName}
+            >
+              <EntityAvatar entity={participant.user} size={40} />
+              <span className="min-w-0 truncate">{displayName(participant.user, userId)}</span>
             </Link>
           ),
-          amount: <span className={amountColorClass}>{toUIString(participant.amount)}</span>,
-          share: <span className="text-negative">{toUIString(payerShare ?? 0n)}</span>,
+          amount: (
+            <span className={`${amountColorClass} font-semibold tabular-nums`}>
+              {toUIString(participant.amount)}
+            </span>
+          ),
+          share: (
+            <span className="text-negative font-semibold tabular-nums">
+              {toUIString(payerShare ?? 0n)}
+            </span>
+          ),
         }}
       />
     </div>
@@ -270,14 +288,20 @@ export const EditCurrencyConversion: React.FC<{ expense: ExpenseDetailsOutput }>
       onSubmit={onSubmit}
       editingRate={Math.abs(Number(expense.conversionTo?.amount) / Number(expense.amount))}
     >
-      <Button variant="ghost" onClick={onClick}>
-        <PencilIcon className="mr-1 h-4 w-4" />
+      <Button
+        variant="ghost"
+        className="size-11 p-0"
+        aria-label={t('actions.edit_expense')}
+        onClick={onClick}
+      >
+        <PencilIcon className="size-5" />
       </Button>
     </CurrencyConversion>
   );
 };
 
 export const EditSettlement: React.FC<{ expense: ExpenseDetailsOutput }> = ({ expense }) => {
+  const { t } = useTranslationWithUtils();
   const hasReceiver = expense.expenseParticipants.some((p) => p.userId !== expense.paidBy);
   if (!hasReceiver) {
     return null;
@@ -287,8 +311,8 @@ export const EditSettlement: React.FC<{ expense: ExpenseDetailsOutput }> = ({ ex
     <SettleUpDrawer
       context={{ kind: 'edit', expense }}
       trigger={
-        <Button variant="ghost">
-          <PencilIcon className="mr-1 h-4 w-4" />
+        <Button variant="ghost" className="size-11 p-0" aria-label={t('actions.edit_expense')}>
+          <PencilIcon className="size-5" />
         </Button>
       }
     />

@@ -481,8 +481,8 @@ export const SettleUpDrawer: React.FC<{
           </Tabs>
         ) : null}
 
-        <div className="flex flex-col items-center gap-2">
-          <div className="flex items-start gap-3">
+        <div className="flex w-full flex-col items-center gap-2">
+          <div className="flex w-full items-start justify-center gap-1">
             <PartyColumn
               currentUserId={currentUserId}
               label={t('settlement.from')}
@@ -494,7 +494,7 @@ export const SettleUpDrawer: React.FC<{
             <Button
               variant="ghost"
               size="icon"
-              className="mt-3"
+              className="mt-7"
               aria-label={t('settlement.swap')}
               onClick={onSwap}
               disabled={undefined === payerId || undefined === receiverId}
@@ -511,7 +511,10 @@ export const SettleUpDrawer: React.FC<{
             />
           </div>
           {payer && receiver ? (
-            <p data-testid="settle-up-direction" className="text-center text-sm text-gray-400">
+            <p
+              data-testid="settle-up-direction"
+              className="text-muted-foreground text-center text-sm"
+            >
               {t('ui.transfer', {
                 senderRole: roleOf(payer),
                 receiverRole: roleOf(receiver),
@@ -521,13 +524,13 @@ export const SettleUpDrawer: React.FC<{
             </p>
           ) : null}
           {groupName && 'friend' !== context.kind ? (
-            <p className="text-center text-xs text-gray-500">{groupName}</p>
+            <p className="text-muted-foreground text-center text-xs">{groupName}</p>
           ) : null}
         </div>
 
         {'friend' === context.kind ? (
           <div className="flex items-center gap-2">
-            <Label htmlFor="settle-up-record-in" className="text-sm text-gray-400">
+            <Label htmlFor="settle-up-record-in" className="text-muted-foreground text-sm">
               {t('settlement.record_in')}
             </Label>
             <Select
@@ -551,9 +554,11 @@ export const SettleUpDrawer: React.FC<{
 
         {'edit' !== context.kind && payer && receiver ? (
           <div className="flex w-full max-w-sm flex-col gap-2">
-            <p className="text-xs text-gray-500 uppercase">{t('settlement.open_balances')}</p>
+            <p className="text-muted-foreground text-[13px] font-medium">
+              {t('settlement.open_balances')}
+            </p>
             {0 === suggestions.length ? (
-              <p className="text-sm text-gray-400">{t('settlement.no_open_balances')}</p>
+              <p className="text-muted-foreground text-sm">{t('settlement.no_open_balances')}</p>
             ) : (
               suggestions.map((s) => {
                 const sPayer = people.find((p) => p.id === s.payerId);
@@ -576,8 +581,10 @@ export const SettleUpDrawer: React.FC<{
                     aria-label={sGroupName ? `${sentence}, ${sGroupName}` : sentence}
                     onClick={() => onPickSuggestion(s)}
                     className={cn(
-                      'flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors',
-                      isSelected ? 'border-primary bg-primary/10' : 'hover:bg-muted',
+                      'flex min-h-13 items-center justify-between gap-2 rounded-xl border px-4 py-2 text-left text-sm',
+                      isSelected
+                        ? 'border-primary bg-primary/10'
+                        : 'bg-card active:bg-accent border-transparent',
                     )}
                   >
                     <span className="flex min-w-0 flex-col">
@@ -590,17 +597,17 @@ export const SettleUpDrawer: React.FC<{
                         })}
                       </span>
                       {sGroupName ? (
-                        <span className="truncate text-xs text-gray-500">{sGroupName}</span>
+                        <span className="text-muted-foreground truncate text-xs">{sGroupName}</span>
                       ) : null}
                     </span>
                     <span
                       className={cn(
-                        'shrink-0 font-medium',
+                        'shrink-0 font-semibold tabular-nums',
                         'you' === roles.receiverRole
                           ? 'text-positive'
                           : 'you' === roles.payerRole
                             ? 'text-negative'
-                            : 'text-gray-400',
+                            : 'text-muted-foreground',
                       )}
                     >
                       {amountText}
@@ -610,7 +617,9 @@ export const SettleUpDrawer: React.FC<{
               })
             )}
             {'convert' !== mode && !selectedSuggestion && 0 < suggestions.length ? (
-              <p className="text-xs text-gray-500">{t('settlement.convert_needs_balance')}</p>
+              <p className="text-muted-foreground text-xs">
+                {t('settlement.convert_needs_balance')}
+              </p>
             ) : null}
           </div>
         ) : null}
@@ -635,12 +644,12 @@ export const SettleUpDrawer: React.FC<{
                 placeholder={t('settlement.amount')}
                 currency={currency}
                 strValue={amountStr}
-                className="w-40 text-center text-lg"
+                className="h-13 w-44 text-center text-2xl font-semibold md:text-2xl"
                 onValueChange={onAmountChange}
               />
             </div>
             {0n < overpaid && payer && receiver ? (
-              <p className="max-w-sm text-center text-xs text-gray-500">
+              <p className="text-muted-foreground max-w-sm text-center text-xs">
                 <Trans
                   t={t}
                   i18nKey="settlement.overpay_hint"
@@ -658,7 +667,7 @@ export const SettleUpDrawer: React.FC<{
                             ? 'text-positive'
                             : 'you' === roleOf(receiver)
                               ? 'text-negative'
-                              : 'text-gray-400'
+                              : 'text-muted-foreground'
                         }
                       >
                         {getCurrencyHelpersCached(currency).toUIString(overpaid)}
@@ -695,12 +704,12 @@ const PartyColumn: React.FC<{
   const { t, displayName } = useTranslationWithUtils();
 
   return (
-    <div className="flex w-28 flex-col items-center gap-1">
-      <span className="text-xs text-gray-500">{label}</span>
-      <EntityAvatar entity={person} size={40} />
+    <div className="flex max-w-44 min-w-0 flex-1 flex-col items-center gap-1.5">
+      <span className="text-muted-foreground text-xs">{label}</span>
+      <EntityAvatar entity={person} size={52} />
       {selectable ? (
         <Select value={person ? String(person.id) : ''} onValueChange={(v) => onPick(Number(v))}>
-          <SelectTrigger size="sm" aria-label={label} className="w-28 justify-center">
+          <SelectTrigger size="sm" aria-label={label} className="w-full justify-center">
             <SelectValue placeholder={t('settlement.select_person')} />
           </SelectTrigger>
           <SelectContent>
@@ -712,7 +721,9 @@ const PartyColumn: React.FC<{
           </SelectContent>
         </Select>
       ) : (
-        <span className="max-w-28 truncate text-sm">{displayName(person, currentUserId)}</span>
+        <span className="max-w-full truncate text-sm font-medium">
+          {displayName(person, currentUserId)}
+        </span>
       )}
     </div>
   );

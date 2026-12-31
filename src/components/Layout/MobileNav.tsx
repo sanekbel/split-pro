@@ -26,48 +26,54 @@ export const MobileNav: React.FC = () => {
   const navIndex = getNavIndex(pendingPath ?? router.pathname);
 
   return (
-    <nav className="mobile-nav glass fixed inset-x-4 bottom-[max(calc(env(safe-area-inset-bottom)-0.75rem),0.75rem)] z-30 mx-auto max-w-md items-center rounded-full p-1.5 lg:hidden">
-      {0 <= navIndex && (
-        <span
-          aria-hidden
-          className="nav-indicator bg-foreground/10 absolute inset-y-1.5 left-1.5 rounded-full"
-          style={{ transform: `translateX(${navIndex * 100}%)` }}
+    <>
+      <div
+        aria-hidden
+        className="nav-scrim pointer-events-none fixed inset-x-0 bottom-0 z-20 h-28 lg:hidden"
+      />
+      <nav className="mobile-nav glass fixed inset-x-4 bottom-[max(calc(env(safe-area-inset-bottom)-0.75rem),0.75rem)] z-30 mx-auto max-w-md items-center rounded-full p-1.5 lg:hidden">
+        {0 <= navIndex && (
+          <span
+            aria-hidden
+            className="nav-indicator bg-foreground/10 absolute inset-y-1.5 left-1.5 rounded-full"
+            style={{ transform: `translateX(${navIndex * 100}%)` }}
+          />
+        )}
+        <NavItem
+          title={t('navigation.balances')}
+          Icon={SolidScaleIcon}
+          link="/balances"
+          isActive={0 === navIndex}
         />
-      )}
-      <NavItem
-        title={t('navigation.balances')}
-        Icon={SolidScaleIcon}
-        link="/balances"
-        isActive={0 === navIndex}
-      />
-      <NavItem
-        title={t('navigation.groups')}
-        Icon={SolidUserGroupIcon}
-        link="/groups"
-        isActive={1 === navIndex}
-      />
-      <Link
-        href="/add"
-        aria-label={t('navigation.add')}
-        className="pressable relative flex h-13 flex-1 items-center justify-center"
-      >
-        <span className="bg-primary text-primary-foreground flex h-10 w-14 items-center justify-center rounded-full">
-          <PlusIcon className="size-6" />
-        </span>
-      </Link>
-      <NavItem
-        title={t('navigation.activity')}
-        Icon={SolidListBulletIcon}
-        link="/activity"
-        isActive={3 === navIndex}
-      />
-      <NavItem
-        title={t('navigation.account')}
-        Icon={SolidUserCircleIcon}
-        link="/account"
-        isActive={4 === navIndex}
-      />
-    </nav>
+        <NavItem
+          title={t('navigation.groups')}
+          Icon={SolidUserGroupIcon}
+          link="/groups"
+          isActive={1 === navIndex}
+        />
+        <Link
+          href="/add"
+          aria-label={t('navigation.add')}
+          className="pressable relative flex h-13 flex-1 items-center justify-center"
+        >
+          <span className="bg-primary text-primary-foreground flex h-10 w-14 items-center justify-center rounded-full">
+            <PlusIcon className="size-6" />
+          </span>
+        </Link>
+        <NavItem
+          title={t('navigation.activity')}
+          Icon={SolidListBulletIcon}
+          link="/activity"
+          isActive={3 === navIndex}
+        />
+        <NavItem
+          title={t('navigation.account')}
+          Icon={SolidUserCircleIcon}
+          link="/account"
+          isActive={4 === navIndex}
+        />
+      </nav>
+    </>
   );
 };
 
@@ -81,11 +87,11 @@ const NavItem: React.FC<{
     href={link}
     className="pressable relative flex h-13 flex-1 flex-col items-center justify-center gap-1 rounded-full"
   >
-    <Icon className={clsx('size-6', isActive ? 'text-cyan-500' : 'text-muted-foreground')} />
+    <Icon className={clsx('size-6', isActive ? 'text-primary' : 'text-muted-foreground')} />
     <span
       className={clsx(
         'text-[11px] leading-none font-medium',
-        isActive ? 'text-cyan-500' : 'text-muted-foreground',
+        isActive ? 'text-primary' : 'text-muted-foreground',
       )}
     >
       {title}

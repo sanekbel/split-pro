@@ -3,8 +3,9 @@ import { Avatar as AvatarPrimitive } from 'radix-ui';
 import * as React from 'react';
 import { useTranslation } from 'next-i18next';
 
+import { groupHue, tileHue } from '~/lib/tileColor';
 import { cn } from '~/lib/utils';
-import { toImageSrc } from '~/utils/imageUpload';
+import { toImageSrc } from '~/utils/imageSrc';
 import { displayName } from '~/utils/strings';
 
 const Avatar = React.forwardRef<
@@ -57,7 +58,9 @@ const EntityAvatar: React.FC<{
     deletedAt?: Date | null;
   } | null;
   size?: number;
-}> = ({ entity, size }) => {
+  /** Groups are lettered squares, so they never look like one more person. */
+  kind?: 'person' | 'group';
+}> = ({ entity, size, kind = 'person' }) => {
   const { t } = useTranslation();
   const name = displayName(t, entity);
   const avatarSeed =
@@ -70,8 +73,25 @@ const EntityAvatar: React.FC<{
     [size],
   );
 
+  if ('group' === kind && !entity?.image) {
+    return (
+      <span
+        role="img"
+        aria-label={name}
+        className="tile flex shrink-0 items-center justify-center rounded-[30%] font-semibold"
+        style={{
+          ...avatarSize,
+          fontSize: avatarSize.width * 0.45,
+          ...tileHue(groupHue(entity?.id)),
+        }}
+      >
+        {Array.from(name.trim())[0]?.toUpperCase()}
+      </span>
+    );
+  }
+
   return (
-    <Avatar style={avatarSize}>
+    <Avatar style={avatarSize} className={'group' === kind ? 'rounded-[30%]' : undefined}>
       <AvatarImage src={entity?.image ? toImageSrc(entity.image) : undefined} alt={name} />
       <AvatarFallback>
         <BoringAvatar

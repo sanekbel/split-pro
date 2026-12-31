@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, PencilIcon, Trash2Icon } from 'lucide-react';
+import { ChevronLeftIcon, PencilIcon, RefreshCcwDot, Trash2Icon } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
@@ -10,8 +10,10 @@ import MainLayout from '~/components/Layout/MainLayout';
 import { SimpleConfirmationDialog } from '~/components/SimpleConfirmationDialog';
 import { EntityAvatar } from '~/components/ui/avatar';
 import { Button } from '~/components/ui/button';
+import { EmptyState } from '~/components/ui/empty-state';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
-import { cronFromBackend, extractTemplateExpenseId } from '~/lib/cron';
+import { cronFromBackend } from '~/lib/cron';
+import { extractTemplateExpenseId } from '~/lib/recurrenceJob';
 import { type NextPageWithUser } from '~/types';
 import { type RouterOutputs, api } from '~/utils/api';
 import { withI18nStaticProps } from '~/utils/i18n/server';
@@ -47,10 +49,10 @@ const RecurringExpenseItem: React.FC<RecurringExpenseItemProps> = ({
   const handleDelete = useCallback(() => onDelete(item.id), [onDelete, item.id]);
 
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="bg-card flex items-center justify-between gap-2 rounded-2xl p-4">
       <Link
         href={`/expenses/${extractTemplateExpenseId(item.job.command) ?? item.expense.id}`}
-        className="flex flex-1 gap-2"
+        className="flex min-w-0 flex-1 gap-3"
       >
         <div className="mt-1">
           <EntityAvatar entity={item.expense.addedByUser} size={30} />
@@ -67,13 +69,13 @@ const RecurringExpenseItem: React.FC<RecurringExpenseItemProps> = ({
           <div className="text-primary text-sm">
             {schedule ? <RecurrencePreview schedule={schedule} /> : t('recurrence.recurring')}
           </div>
-          <p className="text-xs text-gray-500">{toUIDate(item.expense.expenseDate)}</p>
+          <p className="text-muted-foreground text-xs">{toUIDate(item.expense.expenseDate)}</p>
         </div>
       </Link>
       <div className="flex items-center gap-1">
         <EditRecurrenceDialog recurrenceId={item.id} currentSchedule={schedule}>
-          <Button variant="ghost" size="sm">
-            <PencilIcon className="h-4 w-4" />
+          <Button variant="ghost" className="size-11 p-0" aria-label={t('actions.edit_expense')}>
+            <PencilIcon className="size-5" />
           </Button>
         </EditRecurrenceDialog>
 
@@ -85,8 +87,12 @@ const RecurringExpenseItem: React.FC<RecurringExpenseItemProps> = ({
           variant="destructive"
           onConfirm={handleDelete}
         >
-          <Button variant="ghost" size="sm">
-            <Trash2Icon className="text-destructive h-4 w-4" />
+          <Button
+            variant="ghost"
+            className="-mr-2.5 size-11 p-0"
+            aria-label={t('recurrence.delete_title')}
+          >
+            <Trash2Icon className="size-5 text-red-500" />
           </Button>
         </SimpleConfirmationDialog>
       </div>
@@ -122,20 +128,22 @@ const RecurringPage: NextPageWithUser = () => {
       </Head>
       <MainLayout
         title={
-          <div className="flex items-center gap-2">
-            <Link href="/activity">
-              <Button variant="ghost" className="p-0">
-                <ChevronLeftIcon className="mr-1 h-6 w-6" />
-              </Button>
+          <div className="flex min-w-0 items-center">
+            <Link
+              href="/activity"
+              aria-label={t('actions.back')}
+              className="-ml-3 flex size-11 shrink-0 items-center justify-center"
+            >
+              <ChevronLeftIcon className="size-6" />
             </Link>
-            <p className="text-[16px] font-normal">{t('navigation.recurring')}</p>
+            <p className="truncate text-lg font-semibold">{t('navigation.recurring')}</p>
           </div>
         }
         loading={recurringExpensesQuery.isPending}
       >
         <div className="flex flex-col gap-4">
           {!recurringExpensesQuery.data?.length ? (
-            <div className="mt-[30vh] text-center text-gray-400">{t('recurrence.empty')}</div>
+            <EmptyState icon={RefreshCcwDot} text={t('recurrence.empty')} />
           ) : null}
           {recurringExpensesQuery.data?.map((e) => (
             <RecurringExpenseItem

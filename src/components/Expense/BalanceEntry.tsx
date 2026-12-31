@@ -40,15 +40,24 @@ export const BalanceEntry: React.FC<{
   return (
     <Link
       onPointerDown={onPointerDown}
-      className="active:bg-accent flex min-h-16 items-center justify-between gap-3 px-4 py-2.5"
+      className="active:bg-accent row-sep flex min-h-[4.25rem] items-center justify-between gap-3 px-4 py-2.5"
       href={`${currentRoute}/${id}`}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <EntityAvatar entity={entity} size={40} />
-        <div className="text-foreground truncate">{displayName(entity)}</div>
+        <EntityAvatar
+          entity={{ ...entity, id }}
+          size={40}
+          kind={'/groups' === currentRoute ? 'group' : 'person'}
+        />
+        <div className="text-foreground truncate text-[17px]">{displayName(entity)}</div>
       </div>
       <div className="shrink-0 text-right" onClick={onAmountClick}>
-        <ConvertibleBalance withText balances={balances} entityId={id} />
+        <ConvertibleBalance
+          withText
+          balances={balances}
+          entityId={id}
+          className="text-[17px] font-semibold"
+        />
       </div>
     </Link>
   );

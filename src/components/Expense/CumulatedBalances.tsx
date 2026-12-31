@@ -27,10 +27,10 @@ export const CumulatedBalances: React.FC<{
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-3">
       {isCurrencyCode(selectedCurrency) ? (
         <CumulatedBalanceDisplay
-          prefix={`${t('ui.total_balance')}: `}
+          prefix={t('ui.total_balance')}
           entityId={entityId}
           entityType={entityType}
           cumulatedBalances={balances}
@@ -88,11 +88,13 @@ const CumulatedBalanceDisplay: React.FC<{
   return (
     <div
       className={cn(
-        'flex flex-wrap items-baseline gap-x-1.5 text-xl font-semibold tabular-nums',
+        'flex flex-col text-[2rem] leading-tight font-bold tracking-tight tabular-nums',
         className,
       )}
     >
-      {prefix}
+      <span className="text-muted-foreground text-[13px] leading-normal font-medium tracking-normal">
+        {prefix}
+      </span>
       <ConvertibleBalance
         balances={cumulatedBalances}
         entityId={entityId}

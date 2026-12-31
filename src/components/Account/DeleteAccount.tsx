@@ -58,7 +58,7 @@ export const DeleteAccount = () => {
   return (
     <AlertDialog open={open} onOpenChange={(value) => !deleting && setOpen(value)}>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" className="text-orange-600 hover:text-orange-600/90">
+        <Button variant="ghost" className="text-negative hover:text-negative/90">
           {t('account.deletion.action')}
         </Button>
       </AlertDialogTrigger>

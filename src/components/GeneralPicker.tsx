@@ -50,8 +50,8 @@ export const GeneralPicker: React.FC<{
       className={cn('h-[70vh]', className)}
       shouldCloseOnAction
     >
-      <Command className="h-[50vh]">
-        <CommandInput className="text-lg" placeholder={placeholderText} />
+      <Command className="h-[52vh] bg-transparent">
+        <CommandInput className="text-base" placeholder={placeholderText} />
         <CommandList>
           <CommandEmpty>{noOptionsText}</CommandEmpty>
           {items.map((item) => (
@@ -62,7 +62,12 @@ export const GeneralPicker: React.FC<{
               onSelect={onSelectAndClose}
               className="flex cursor-pointer items-center"
             >
-              <Check className={cn('mr-2 h-4 w-4', selected(item) ? 'opacity-100' : 'opacity-0')} />
+              <Check
+                className={cn(
+                  'text-primary mr-1 size-4',
+                  selected(item) ? 'opacity-100' : 'opacity-0',
+                )}
+              />
               <div className="flex gap-2">{render(item)}</div>
             </CommandItem>
           ))}

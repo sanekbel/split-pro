@@ -41,23 +41,21 @@ export const ApiKeys: React.FC<React.PropsWithChildren> = ({ children }) => {
       className="h-[85vh]"
     >
       <div className="mt-4 flex flex-col gap-6">
-        <p className="text-sm text-gray-400">
+        <p className="text-muted-foreground text-sm">
           {t('account.api_keys.description')}{' '}
           <code className="text-primary">Authorization: Bearer &lt;key&gt;</code>.{' '}
           {t('account.api_keys.docs_prefix')}{' '}
-          <a className="text-cyan-500 underline" href="/api/docs" target="_blank" rel="noreferrer">
+          <a className="text-primary underline" href="/api/docs" target="_blank" rel="noreferrer">
             /api/docs
           </a>
           .
         </p>
 
         {createdKey ? (
-          <div className="flex flex-col gap-2 rounded-md border border-cyan-800 bg-cyan-950/40 p-3">
-            <p className="text-sm font-medium text-cyan-300">
-              {t('account.api_keys.copy_now_notice')}
-            </p>
+          <div className="border-primary/40 bg-primary/10 flex flex-col gap-2 rounded-xl border p-3">
+            <p className="text-sm font-medium">{t('account.api_keys.copy_now_notice')}</p>
             <div className="flex items-center gap-2">
-              <code className="text-primary grow overflow-x-auto rounded bg-black/40 px-2 py-1 text-sm">
+              <code className="text-primary bg-muted grow overflow-x-auto rounded px-2 py-1 text-sm">
                 {createdKey}
               </code>
               <Button
@@ -78,10 +76,10 @@ export const ApiKeys: React.FC<React.PropsWithChildren> = ({ children }) => {
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-1">
-          <div className="flex items-end gap-2">
-            <div className="grow">
-              <label className="mb-1 block text-sm text-gray-400" htmlFor="api-key-name">
+        <div className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label className="text-muted-foreground mb-1 block text-sm" htmlFor="api-key-name">
                 {t('account.api_keys.name_label')}
               </label>
               <Input
@@ -91,8 +89,8 @@ export const ApiKeys: React.FC<React.PropsWithChildren> = ({ children }) => {
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
-            <div className="w-40">
-              <label className="mb-1 block text-sm text-gray-400" htmlFor="api-key-expiry">
+            <div className="min-w-0">
+              <label className="text-muted-foreground mb-1 block text-sm" htmlFor="api-key-expiry">
                 {t('account.api_keys.expires_label')}
               </label>
               <Input
@@ -103,37 +101,38 @@ export const ApiKeys: React.FC<React.PropsWithChildren> = ({ children }) => {
                 onChange={(e) => setExpiresAt(e.target.value)}
               />
             </div>
-            <Button
-              loading={createMutation.isPending}
-              onClick={async () => {
-                const trimmed = name.trim();
-                if (!trimmed) {
-                  toast.error(t('account.api_keys.messages.name_required'));
-                  return;
-                }
-
-                try {
-                  const result = await createMutation.mutateAsync({
-                    name: trimmed,
-                    expiresAt: expiresAt ? new Date(`${expiresAt}T23:59:59`) : null,
-                  });
-                  setCreatedKey(result.key);
-                  setName('');
-                  setExpiresAt('');
-                  await utils.user.listApiKeys.invalidate();
-                } catch (error) {
-                  toast.error(
-                    error instanceof Error
-                      ? error.message
-                      : t('account.api_keys.messages.create_failed'),
-                  );
-                }
-              }}
-            >
-              {t('account.api_keys.create')}
-            </Button>
           </div>
-          <p className="text-xs text-gray-500">{t('account.api_keys.expires_hint')}</p>
+          <p className="text-muted-foreground text-xs">{t('account.api_keys.expires_hint')}</p>
+          <Button
+            className="w-full sm:w-auto sm:self-start"
+            loading={createMutation.isPending}
+            onClick={async () => {
+              const trimmed = name.trim();
+              if (!trimmed) {
+                toast.error(t('account.api_keys.messages.name_required'));
+                return;
+              }
+
+              try {
+                const result = await createMutation.mutateAsync({
+                  name: trimmed,
+                  expiresAt: expiresAt ? new Date(`${expiresAt}T23:59:59`) : null,
+                });
+                setCreatedKey(result.key);
+                setName('');
+                setExpiresAt('');
+                await utils.user.listApiKeys.invalidate();
+              } catch (error) {
+                toast.error(
+                  error instanceof Error
+                    ? error.message
+                    : t('account.api_keys.messages.create_failed'),
+                );
+              }
+            }}
+          >
+            {t('account.api_keys.create')}
+          </Button>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -141,11 +140,11 @@ export const ApiKeys: React.FC<React.PropsWithChildren> = ({ children }) => {
             keysQuery.data.map((key) => (
               <div
                 key={key.id}
-                className="flex items-center justify-between rounded-md border border-gray-800 p-3"
+                className="bg-card flex items-center justify-between rounded-xl border p-3"
               >
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium">{key.name}</span>
-                  <span className="text-xs text-gray-500">
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-medium">{key.name}</span>
+                  <span className="text-muted-foreground text-xs">
                     {key.partialKey}… ·{' '}
                     {key.lastUsedAt
                       ? t('account.api_keys.last_used', {
@@ -182,7 +181,7 @@ export const ApiKeys: React.FC<React.PropsWithChildren> = ({ children }) => {
               </div>
             ))
           ) : (
-            <p className="text-sm text-gray-500">{t('account.api_keys.empty')}</p>
+            <p className="text-muted-foreground text-sm">{t('account.api_keys.empty')}</p>
           )}
         </div>
       </div>

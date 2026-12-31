@@ -1,4 +1,3 @@
-import imageCompression from 'browser-image-compression';
 import { UploadResponseSchema } from '~/types/notifications';
 
 import '~/env';
@@ -7,6 +6,9 @@ const compressImage = async (file: File, maxSizeMB: number) => {
   if (!file.type.startsWith('image/')) {
     return file;
   }
+
+  // Large, and only needed once a picture has been chosen.
+  const { default: imageCompression } = await import('browser-image-compression');
 
   return imageCompression(file, {
     maxSizeMB,
@@ -44,16 +46,4 @@ export const uploadImage = async (file: File): Promise<string> => {
   }
 
   return validated.data.key;
-};
-
-export const toImageSrc = (value?: string | null) => {
-  if (!value) {
-    return undefined;
-  }
-
-  if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('/')) {
-    return value;
-  }
-
-  return `/api/files/${value}`;
 };

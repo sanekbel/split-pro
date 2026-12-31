@@ -332,16 +332,16 @@ export const CurrencyConversionFields: React.FC<{ form: CurrencyConversionFormSt
                   disabled={isRatePending || currency === targetCurrency}
                 />
                 {currency !== targetCurrency && isRatePending && (
-                  <span className="pointer-events-none text-xs text-gray-500">
+                  <span className="text-muted-foreground pointer-events-none text-xs">
                     {t('currency_conversion.fetching_rate')}
                   </span>
                 )}
                 {Boolean(rate) && (
                   <>
-                    <span className="pointer-events-none text-xs text-gray-500">
+                    <span className="text-muted-foreground pointer-events-none text-xs">
                       1 {currency} = {Number(rate).toFixed(ratePrecision)} {targetCurrency}
                     </span>
-                    <span className="pointer-events-none text-xs text-gray-500">
+                    <span className="text-muted-foreground pointer-events-none text-xs">
                       1 {targetCurrency} = {(1 / Number(rate)).toFixed(ratePrecision)} {currency}
                     </span>
                   </>

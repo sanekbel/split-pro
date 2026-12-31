@@ -56,7 +56,7 @@ export const BalanceList: React.FC<{
   }, [groupBalances, users]);
 
   return (
-    <Accordion type="multiple">
+    <Accordion type="multiple" className="bg-card overflow-hidden rounded-2xl px-4">
       {Object.values(userMap).map(({ user, total, balances }) => {
         let totalAmount: [string, bigint] = ['', 0n];
         const isCurrentUser = userQuery.data?.id === user.id;
@@ -68,31 +68,31 @@ export const BalanceList: React.FC<{
         });
 
         return (
-          <AccordionItem key={user.id} value={displayName(user)}>
-            <AccordionTrigger className="overflow-hidden hover:no-underline">
+          <AccordionItem key={user.id} value={displayName(user)} className="last:border-b-0">
+            <AccordionTrigger className="overflow-hidden py-3 hover:no-underline">
               <div className="mr-2 flex min-w-0 flex-1 items-center gap-3">
                 <EntityAvatar entity={user} />
-                <div className="text-foreground line-clamp-2 min-w-0 break-words">
+                <div className="text-foreground line-clamp-2 min-w-0 text-left font-normal break-words">
                   {Object.values(total).every((amount) => 0n === amount) ? (
-                    <span className="text-gray-400">
+                    <span className="text-muted-foreground">
                       {t('expense_details.balance_list.settled', {
                         actor: isCurrentUser ? 'you' : 'other',
                         person: displayName(user),
                       })}
                     </span>
                   ) : (
-                    <span className="text-gray-400">
+                    <span>
                       <Trans
                         t={t}
                         i18nKey={`expense_details.balance_list.${0 < totalAmount[1] ? 'lent_amount' : 'owes_amount'}`}
                         values={{ actor: isCurrentUser ? 'you' : 'other' }}
                         components={{
-                          person: <span className="text-gray-400">{displayName(user)}</span>,
+                          person: <span className="font-medium">{displayName(user)}</span>,
                           amount: (
                             <span
                               className={clsx(
-                                'text-right',
-                                0 < totalAmount[1] ? 'text-emerald-500' : 'text-orange-600',
+                                'font-semibold tabular-nums',
+                                0 < totalAmount[1] ? 'text-positive' : 'text-negative',
                               )}
                             >
                               {getCurrencyHelpersCached(totalAmount[0]).toUIString(
@@ -135,9 +135,9 @@ export const BalanceList: React.FC<{
                       return (
                         <div
                           key={friendId + currency}
-                          className="flex h-12 w-full items-center justify-between border-t-2"
+                          className="flex min-h-13 w-full items-center justify-between gap-2 border-t"
                         >
-                          <div className="ml-5 flex cursor-pointer items-center gap-3 text-sm">
+                          <div className="ml-2 flex min-w-0 items-center gap-3 text-sm">
                             <EntityAvatar entity={friend} size={20} />
                             <div className="text-foreground">
                               <Trans
@@ -164,7 +164,7 @@ export const BalanceList: React.FC<{
                                     <span
                                       className={clsx(
                                         'text-right',
-                                        0 < amount ? 'text-emerald-500' : 'text-orange-600',
+                                        0 < amount ? 'text-positive' : 'text-negative',
                                       )}
                                     >
                                       {getCurrencyHelpersCached(currency).toUIString(
@@ -180,7 +180,7 @@ export const BalanceList: React.FC<{
                             <Button
                               size="icon"
                               variant="secondary"
-                              className="size-8"
+                              className="size-9"
                               aria-label={t('actions.settle_up')}
                               disabled={!onSettle}
                               onClick={() => onSettle?.({ ...initial, mode: 'settle' })}
@@ -190,7 +190,7 @@ export const BalanceList: React.FC<{
                             <Button
                               size="icon"
                               variant="secondary"
-                              className="size-8"
+                              className="size-9"
                               aria-label={t('currency_conversion.title')}
                               disabled={!onSettle}
                               onClick={() => onSettle?.({ ...initial, mode: 'convert' })}
