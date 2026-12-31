@@ -7,7 +7,7 @@ import useMediaQuery from '~/hooks/useMediaQuery';
 
 import { cn } from '~/lib/utils';
 
-import { Button } from './button';
+import { Button, buttonVariants } from './button';
 import {
   Dialog,
   DialogClose,
@@ -241,45 +241,39 @@ export const AppDrawer: React.FC<AppDrawerProps> = (props) => {
               <DialogTitle>{title}</DialogTitle>
             </DialogHeader>
             <div className="max-h-[60vh] overflow-auto px-1 py-1">{children}</div>
-            <DialogFooter className="mt-8 flex items-center gap-2">
-              {leftAction ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="w-[100px]"
-                  onClick={leftActionOnClick}
-                  asChild={shouldCloseOnLeftAction ?? shouldCloseOnLeftAction === undefined}
-                >
-                  {(shouldCloseOnLeftAction ?? shouldCloseOnLeftAction === undefined) ? (
-                    <DialogClose>{leftAction}</DialogClose>
-                  ) : (
-                    leftAction
-                  )}
-                </Button>
-              ) : null}
-              {actionTitle ? (
-                !shouldCloseOnAction ? (
+            {leftAction || actionTitle ? (
+              <DialogFooter className="mt-8 flex items-center gap-2">
+                {leftAction ? (
                   <Button
-                    className="w-[100px]"
-                    onClick={actionOnClick}
-                    disabled={actionDisabled}
-                    size="sm"
+                    variant="secondary"
+                    className="min-w-24"
+                    onClick={leftActionOnClick}
+                    asChild={shouldCloseOnLeftAction ?? shouldCloseOnLeftAction === undefined}
                   >
-                    {actionTitle}
+                    {(shouldCloseOnLeftAction ?? shouldCloseOnLeftAction === undefined) ? (
+                      <DialogClose>{leftAction}</DialogClose>
+                    ) : (
+                      leftAction
+                    )}
                   </Button>
-                ) : (
-                  <DialogClose
-                    onClick={actionOnClick}
-                    className="bg-primary text-primary-foreground w-[100px] rounded-xl py-2 text-sm disabled:opacity-50"
-                    disabled={actionDisabled}
-                  >
-                    {actionTitle}
-                  </DialogClose>
-                )
-              ) : (
-                <div className="w-10"> </div>
-              )}
-            </DialogFooter>
+                ) : null}
+                {actionTitle ? (
+                  !shouldCloseOnAction ? (
+                    <Button className="min-w-24" onClick={actionOnClick} disabled={actionDisabled}>
+                      {actionTitle}
+                    </Button>
+                  ) : (
+                    <DialogClose
+                      onClick={actionOnClick}
+                      className={cn(buttonVariants(), 'min-w-24')}
+                      disabled={actionDisabled}
+                    >
+                      {actionTitle}
+                    </DialogClose>
+                  )
+                ) : null}
+              </DialogFooter>
+            ) : null}
           </DialogContent>
         </Dialog>
       </AppDrawerContext.Provider>

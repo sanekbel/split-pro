@@ -408,7 +408,7 @@ export const CurrencyConversion: React.FC<{
   return (
     <AppDrawer
       trigger={children}
-      leftAction={t('actions.back')}
+      leftAction={t('actions.cancel')}
       title={t('currency_conversion.title')}
       className="h-[70vh]"
       actionTitle={t('actions.save')}

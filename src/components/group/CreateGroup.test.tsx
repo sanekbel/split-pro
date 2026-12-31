@@ -32,7 +32,7 @@ describe('CreateGroup', () => {
       </CreateGroup>,
     );
     await user.click(screen.getByRole('button', { name: 'New group' }));
-    await user.click(await screen.findByRole('button', { name: 'Submit' }));
+    await user.click(await screen.findByRole('button', { name: 'Create' }));
     expect(await screen.findByText('Name is required')).toBeInTheDocument();
     expect(mutateAsync).not.toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe('CreateGroup', () => {
     );
     await user.click(screen.getByRole('button', { name: 'New group' }));
     await user.type(await screen.findByPlaceholderText('Group name'), 'Trip');
-    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.click(screen.getByRole('button', { name: 'Create' }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/groups/42'));
     expect(mutateAsync).toHaveBeenCalledWith({ name: 'Trip' }, expect.anything());
     expect(refetch).toHaveBeenCalledTimes(1);

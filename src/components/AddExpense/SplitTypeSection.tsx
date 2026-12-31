@@ -294,7 +294,7 @@ const SplitSection: React.FC<SplitSectionProps & { hideAmounts: boolean }> = ({
       {hideAmounts && !hasTarget ? null : (
         <p
           className={cn(
-            isInvalid ? 'text-red-500' : 'text-foreground',
+            isInvalid ? 'text-danger' : 'text-foreground',
             'text-center text-xl font-semibold break-words tabular-nums',
           )}
         >
@@ -307,7 +307,7 @@ const SplitSection: React.FC<SplitSectionProps & { hideAmounts: boolean }> = ({
             <div
               className={cn(
                 'h-full origin-left rounded-full transition-transform duration-200',
-                isInvalid ? 'bg-red-500' : 'bg-primary',
+                isInvalid ? 'bg-destructive' : 'bg-primary',
               )}
               style={{ transform: `scaleX(${filledPart(totalShares, splitTarget)})` }}
             />
@@ -324,18 +324,14 @@ const SplitSection: React.FC<SplitSectionProps & { hideAmounts: boolean }> = ({
         </>
       )}
       {isInvalid ? (
-        <p role="alert" className="text-center text-xs text-red-500">
+        <p role="alert" className="text-danger text-center text-xs">
           {t('errors.invalid_split')}
         </p>
       ) : null}
       {isEqual && (
-        <Button
-          variant="outline"
-          className="text-muted-foreground mx-auto h-9 w-fit gap-2 rounded-full px-4"
-          onClick={selectAll}
-        >
+        <Button variant="outline" size="sm" className="mx-auto w-fit gap-2" onClick={selectAll}>
           {allSelected ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-          <span className="text-sm">{t('actors.all')}</span>
+          {t('actors.all')}
         </Button>
       )}
       <div className="bg-card overflow-hidden rounded-2xl">

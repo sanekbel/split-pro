@@ -1,4 +1,5 @@
 import { signOut } from 'next-auth/react';
+import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'next-i18next';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -14,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from '~/components/ui/alert-dialog';
 import { Button } from '~/components/ui/button';
+import { AccountButton } from './AccountButton';
 import { api } from '~/utils/api';
 
 export const DeleteAccount = () => {
@@ -58,9 +60,10 @@ export const DeleteAccount = () => {
   return (
     <AlertDialog open={open} onOpenChange={(value) => !deleting && setOpen(value)}>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" className="text-negative hover:text-negative/90">
+        <AccountButton hideChevron danger>
+          <Trash2 className="size-5" />
           {t('account.deletion.action')}
-        </Button>
+        </AccountButton>
       </AlertDialogTrigger>
       <AlertDialogContent onEscapeKeyDown={(event) => deleting && event.preventDefault()}>
         <AlertDialogHeader>

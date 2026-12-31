@@ -1,23 +1,26 @@
 import {
   ListBulletIcon as SolidListBulletIcon,
-  PlusCircleIcon as SolidPlusCircleIcon,
   ChartPieIcon as SolidScaleIcon,
   UserCircleIcon as SolidUserCircleIcon,
   UserGroupIcon as SolidUserGroupIcon,
 } from '@heroicons/react/24/solid';
 import { clsx } from 'clsx';
-import { type LucideIcon } from 'lucide-react';
+import { type LucideIcon, PlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
+
+import { useAddExpenseHref } from '~/hooks/useAddExpenseHref';
+import { cn } from '~/lib/utils';
+
+import { buttonVariants } from '../ui/button';
 import { ListSkeleton } from '../ui/skeleton';
 
 interface MainLayoutProps {
   title?: React.ReactNode;
   children: React.ReactNode;
   actions?: React.ReactNode;
-  header?: React.ReactNode;
   loading?: boolean;
   hideAppBar?: boolean;
 }
@@ -32,6 +35,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const { t } = useTranslation();
   const router = useRouter();
   const currentPath = router.pathname;
+  const addExpenseHref = useAddExpenseHref();
+  // Group and friend pages have their own "Add expense", and on the form itself the main action is Save.
+  const isAddProminent = '/add' === addExpenseHref && '/add' !== currentPath;
 
   return (
     <div className="bg-background h-full w-full">
@@ -42,10 +48,20 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         )}
       >
         <nav className="item-center -ml-[170px] hidden w-[170px] shrink-0 px-4 py-4 lg:flex lg:flex-col lg:gap-2">
-          <Link href="/balances" className="mb-8 flex items-center gap-2">
+          <Link href="/balances" className="mb-6 flex items-center gap-2">
             <span className="text-xl font-medium">
               {t?.('meta.application_name') ?? 'SplitPro'}
             </span>
+          </Link>
+          <Link
+            href={addExpenseHref}
+            className={cn(
+              buttonVariants({ variant: isAddProminent ? 'default' : 'secondary' }),
+              'mb-2 w-full gap-1 px-2',
+            )}
+          >
+            <PlusIcon className="size-4 shrink-0" />
+            {t('actions.add_expense')}
           </Link>
           <NavItemDesktop
             title={t?.('navigation.balances') ?? 'Balances'}
@@ -57,12 +73,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             title={t?.('navigation.groups') ?? 'Groups'}
             Icon={SolidUserGroupIcon}
             link="/groups"
-            currentPath={currentPath}
-          />
-          <NavItemDesktop
-            title={t?.('navigation.add_expense') ?? 'Add Expense'}
-            Icon={SolidPlusCircleIcon}
-            link="/add"
             currentPath={currentPath}
           />
           <NavItemDesktop
@@ -129,14 +139,9 @@ const NavItemDesktop: React.FC<NavItemProps> = ({ title, Icon, link, currentPath
   const isActive = currentPath?.startsWith(link);
 
   return (
-    <Link href={link} className={clsx('flex w-[150px] items-center gap-2 py-4')}>
-      <Icon className={clsx('h-7 w-7', isActive ? 'text-primary' : 'text-muted-foreground')} />
-      <span
-        className={clsx(
-          'capitalize',
-          isActive ? 'text-primary font-medium' : 'text-muted-foreground',
-        )}
-      >
+    <Link href={link} className="flex h-11 items-center gap-3">
+      <Icon className={clsx('size-6', isActive ? 'text-primary' : 'text-muted-foreground')} />
+      <span className={clsx(isActive ? 'text-primary font-medium' : 'text-muted-foreground')}>
         {title}
       </span>
     </Link>

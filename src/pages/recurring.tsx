@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 
+import { AccountButton } from '~/components/Account/AccountButton';
 import { RecurrencePreview } from '~/components/Expense/RecurrencePreview';
 import { EditRecurrenceDialog } from '~/components/Expense/EditRecurrenceDialog';
+import { ActionMenu } from '~/components/Layout/ActionMenu';
 import MainLayout from '~/components/Layout/MainLayout';
 import { SimpleConfirmationDialog } from '~/components/SimpleConfirmationDialog';
 import { EntityAvatar } from '~/components/ui/avatar';
-import { Button } from '~/components/ui/button';
 import { EmptyState } from '~/components/ui/empty-state';
 import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import { cronFromBackend } from '~/lib/cron';
@@ -72,30 +73,28 @@ const RecurringExpenseItem: React.FC<RecurringExpenseItemProps> = ({
           <p className="text-muted-foreground text-xs">{toUIDate(item.expense.expenseDate)}</p>
         </div>
       </Link>
-      <div className="flex items-center gap-1">
+      <ActionMenu className="-mr-2.5" title={item.expense.name}>
         <EditRecurrenceDialog recurrenceId={item.id} currentSchedule={schedule}>
-          <Button variant="ghost" className="size-11 p-0" aria-label={t('actions.edit_expense')}>
+          <AccountButton>
             <PencilIcon className="size-5" />
-          </Button>
+            {t('recurrence.edit_title')}
+          </AccountButton>
         </EditRecurrenceDialog>
-
         <SimpleConfirmationDialog
           title={t('recurrence.delete_title')}
           description={t('recurrence.delete_description')}
           hasPermission
           loading={isDeleting}
           variant="destructive"
+          confirmLabel={t('ui.delete')}
           onConfirm={handleDelete}
         >
-          <Button
-            variant="ghost"
-            className="-mr-2.5 size-11 p-0"
-            aria-label={t('recurrence.delete_title')}
-          >
-            <Trash2Icon className="size-5 text-red-500" />
-          </Button>
+          <AccountButton hideChevron danger>
+            <Trash2Icon className="size-5" />
+            {t('recurrence.delete_title')}
+          </AccountButton>
         </SimpleConfirmationDialog>
-      </div>
+      </ActionMenu>
     </div>
   );
 };

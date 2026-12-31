@@ -114,11 +114,9 @@ const ImportSpliwisePage: NextPageWithUser = () => {
         <div className="h-[env(safe-area-inset-top)]" />
         <div className="flex items-center justify-between">
           <div className="flex gap-4">
-            <Link href="/balances">
-              <Button variant="ghost" className="text-primary px-0 py-0" size="sm">
-                {t('actions.cancel')}
-              </Button>
-            </Link>
+            <Button variant="ghost" className="text-primary px-0 text-base font-normal" asChild>
+              <Link href="/balances">{t('actions.cancel')}</Link>
+            </Button>
           </div>
           <div className="font-medium">{t('account.import_from_splitwise')}</div>
           <div className="flex gap-4">

@@ -15,15 +15,14 @@ const buttonVariants = cva(
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline: 'border border-input bg-card hover:bg-accent hover:text-accent-foreground',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'hover:text-primary/70 p-0',
+        ghost: 'hover:text-primary/70',
         link: 'text-primary underline-offset-4 hover:underline',
-        blue: 'text-primary bg-blue-700',
       },
       size: {
-        default: 'h-10 px-4 py-2',
+        default: 'h-11 px-4 py-2',
         sm: 'h-9 rounded-lg px-3',
         lg: 'h-12 px-8',
-        icon: 'h-10 w-10',
+        icon: 'size-11 shrink-0',
       },
     },
     defaultVariants: {
@@ -37,21 +36,11 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
-  responsiveIcon?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    {
-      className = '',
-      variant = 'default',
-      size,
-      asChild = false,
-      responsiveIcon = false,
-      children,
-      loading,
-      ...props
-    },
+    { className = '', variant = 'default', size, asChild = false, children, loading, ...props },
     ref,
   ) => {
     const Comp = asChild ? SlotPrimitive.Slot : 'button';
@@ -61,12 +50,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({
             variant,
             size,
-            className: cn(
-              className,
-              responsiveIcon
-                ? 'responsive-icon xs:gap-1 xs:text-sm xs:w-40 w-auto lg:w-[180px]'
-                : '',
-            ),
+            className,
           }),
         )}
         ref={ref}

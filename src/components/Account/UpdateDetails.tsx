@@ -259,7 +259,7 @@ export const UpdateName: React.FC<{
       trigger={trigger}
       open={drawerOpen}
       onOpenChange={handleOpenChange}
-      leftAction={t('actions.close')}
+      leftAction={t('actions.cancel')}
       title={t('account.edit_name.title')}
       shouldCloseOnAction={false}
       className="h-[80vh]"

@@ -161,7 +161,7 @@ export const ApiKeys: React.FC<React.PropsWithChildren> = ({ children }) => {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="text-red-500"
+                  className="text-danger"
                   disabled={revokeMutation.isPending}
                   onClick={async () => {
                     try {

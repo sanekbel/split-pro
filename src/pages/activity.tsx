@@ -154,9 +154,10 @@ const ActivityPage: NextPageWithUser = ({ user }) => {
 
   const actions = React.useMemo(
     () => (
-      <Button variant="ghost" className="-mr-2.5 size-11 p-0" asChild>
-        <Link href="/recurring" aria-label={t('navigation.recurring')}>
-          <RefreshCcwDot className="size-6" />
+      <Button variant="secondary" size="sm" className="gap-1.5" asChild>
+        <Link href="/recurring">
+          <RefreshCcwDot className="size-4" />
+          {t('navigation.recurring')}
         </Link>
       </Button>
     ),

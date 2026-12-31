@@ -454,7 +454,7 @@ export const SettleUpDrawer: React.FC<{
       trigger={trigger}
       open={isOpen}
       onOpenChange={handleOpenChange}
-      leftAction={t('actions.back')}
+      leftAction={t('actions.cancel')}
       shouldCloseOnLeftAction={false}
       leftActionOnClick={() => {
         if (!isSaving && !submittingRef.current) {

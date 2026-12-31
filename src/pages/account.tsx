@@ -8,13 +8,14 @@ import {
   HeartHandshakeIcon,
   KeyRound,
   Languages,
+  LogOut,
   Star,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import { AccountButton } from '~/components/Account/AccountButton';
 import { DownloadAppDrawer } from '~/components/Account/DownloadAppDrawer';
@@ -26,7 +27,6 @@ import { ThemePicker } from '~/components/Account/ThemePicker';
 import { UpdateName } from '~/components/Account/UpdateDetails';
 import MainLayout from '~/components/Layout/MainLayout';
 import { EntityAvatar } from '~/components/ui/avatar';
-import { Button } from '~/components/ui/button';
 import { getSharedInitialProps } from '~/utils/pageProps';
 import { BankConnection } from '~/components/Account/BankAccount/BankConnection';
 import { bigIntReplacer } from '~/utils/numbers';
@@ -86,11 +86,6 @@ const AccountPage: NextPageWithUser<{
     [updateDetailsMutation, utils.user.me, t],
   );
 
-  const header = useMemo(
-    () => <div className="text-3xl font-semibold">{t('account.title')}</div>,
-    [t],
-  );
-
   const onSignOut = useCallback(async () => {
     await signOut({ redirect: false });
     void router.push('/auth/signin', '/auth/signin', { locale: 'default' });
@@ -101,7 +96,7 @@ const AccountPage: NextPageWithUser<{
       <Head>
         <title>{t('account.title')}</title>
       </Head>
-      <MainLayout title={t('account.title')} header={header}>
+      <MainLayout title={t('account.title')}>
         <div className="bg-card flex items-center justify-between gap-2 rounded-2xl p-4">
           <div className="flex items-center gap-3">
             <EntityAvatar entity={userQuery.data} size={50} />
@@ -144,7 +139,12 @@ const AccountPage: NextPageWithUser<{
             </BankConnection>
           </div>
           <div className="bg-card divide-y overflow-hidden rounded-2xl">
-            <AccountButton onClick={downloadData} disabled={downloading} loading={downloading}>
+            <AccountButton
+              hideChevron
+              onClick={downloadData}
+              disabled={downloading}
+              loading={downloading}
+            >
               <FileDown className="size-5" />
               {t('account.download_splitpro_data')}
             </AccountButton>
@@ -192,14 +192,11 @@ const AccountPage: NextPageWithUser<{
               {t('account.write_review')}
             </AccountButton>
           </div>
-          <div className="bg-card divide-y overflow-hidden rounded-2xl text-center">
-            <Button
-              variant="ghost"
-              className="text-negative h-13 w-full rounded-none text-base font-normal"
-              onClick={onSignOut}
-            >
+          <div className="bg-card divide-y overflow-hidden rounded-2xl">
+            <AccountButton hideChevron onClick={onSignOut}>
+              <LogOut className="size-5" />
               {t('account.logout')}
-            </Button>
+            </AccountButton>
             <DeleteAccount />
           </div>
         </div>

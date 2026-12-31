@@ -294,12 +294,7 @@ export const EditCurrencyConversion: React.FC<{ expense: ExpenseDetailsOutput }>
       onSubmit={onSubmit}
       editingRate={Math.abs(Number(expense.conversionTo?.amount) / Number(expense.amount))}
     >
-      <Button
-        variant="ghost"
-        className="size-11 p-0"
-        aria-label={t('actions.edit_expense')}
-        onClick={onClick}
-      >
+      <Button variant="ghost" size="icon" aria-label={t('actions.edit_expense')} onClick={onClick}>
         <PencilIcon className="size-5" />
       </Button>
     </CurrencyConversion>
@@ -317,7 +312,7 @@ export const EditSettlement: React.FC<{ expense: ExpenseDetailsOutput }> = ({ ex
     <SettleUpDrawer
       context={{ kind: 'edit', expense }}
       trigger={
-        <Button variant="ghost" className="size-11 p-0" aria-label={t('actions.edit_expense')}>
+        <Button variant="ghost" size="icon" aria-label={t('actions.edit_expense')}>
           <PencilIcon className="size-5" />
         </Button>
       }

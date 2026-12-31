@@ -11,7 +11,6 @@ import { useTranslationWithUtils } from '~/hooks/useTranslationWithUtils';
 import type { SettleUpInitial } from '../Settlement/SettleUpDrawer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Button } from '../ui/button';
-import { CurrencyConversionIcon, SettleupIcon } from '../ui/categoryIcons';
 
 interface UserWithBalance {
   user: PublicUser;
@@ -176,28 +175,15 @@ export const BalanceList: React.FC<{
                               />
                             </div>
                           </div>
-                          <div className="flex gap-2">
-                            <Button
-                              size="icon"
-                              variant="secondary"
-                              className="size-9"
-                              aria-label={t('actions.settle_up')}
-                              disabled={!onSettle}
-                              onClick={() => onSettle?.({ ...initial, mode: 'settle' })}
-                            >
-                              <SettleupIcon className="size-4" />
-                            </Button>
-                            <Button
-                              size="icon"
-                              variant="secondary"
-                              className="size-9"
-                              aria-label={t('currency_conversion.title')}
-                              disabled={!onSettle}
-                              onClick={() => onSettle?.({ ...initial, mode: 'convert' })}
-                            >
-                              <CurrencyConversionIcon className="size-4" />
-                            </Button>
-                          </div>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="shrink-0"
+                            disabled={!onSettle}
+                            onClick={() => onSettle?.(initial)}
+                          >
+                            {t('actions.settle_up')}
+                          </Button>
                         </div>
                       );
                     })}

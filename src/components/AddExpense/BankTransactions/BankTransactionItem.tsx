@@ -113,7 +113,7 @@ export const BankTransactionItem: React.FC<{
           className={cn(
             'text-right text-emerald-600',
             alreadyAdded && 'text-muted-foreground',
-            isNegative && 'text-red-500',
+            isNegative && 'text-negative',
           )}
         >
           <span className="font-light">{item.transactionAmount.currency}</span>{' '}

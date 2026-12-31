@@ -29,6 +29,7 @@ import { createDatabaseExpense, expect, expenseInput, test } from './fixtures';
     if ('friend' === list) {
       // Export must include rows that have not been loaded into the list.
       const downloaded = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Actions', exact: true }).click();
       await page.getByRole('button', { name: 'Export', exact: true }).click();
       const download = await downloaded;
       const file = await download.path();

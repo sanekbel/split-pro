@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '~/utils/api';
 
-import { Button } from '../ui/button';
+import { AccountButton } from '../Account/AccountButton';
 import { SimpleConfirmationDialog } from '../SimpleConfirmationDialog';
 
 export const DeleteFriend: React.FC<{
@@ -44,11 +44,12 @@ export const DeleteFriend: React.FC<{
       onConfirm={onDeleteFriend}
       loading={deleteFriendMutation.isPending}
       variant="destructive"
+      confirmLabel={t('ui.delete')}
     >
-      <Button variant="ghost" className="h-11 gap-2 text-red-500 hover:text-red-500/90">
+      <AccountButton hideChevron danger>
         <Trash2 className="size-5" />
         {t('ui.delete')}
-      </Button>
+      </AccountButton>
     </SimpleConfirmationDialog>
   );
 };

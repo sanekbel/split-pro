@@ -30,7 +30,15 @@ export const CumulatedBalances: React.FC<{
     <div className="flex flex-col gap-3">
       {isCurrencyCode(selectedCurrency) ? (
         <CumulatedBalanceDisplay
-          prefix={t('ui.total_balance')}
+          // One direction can be named; a mix only nets out to a signed total.
+          prefix={t(
+            0 < youLent.length && 0 === youOwe.length
+              ? 'ui.expense.statements.you_lent'
+              : 0 < youOwe.length && 0 === youLent.length
+                ? 'ui.expense.statements.you_owe'
+                : 'ui.total_balance',
+          )}
+          signed={0 < youOwe.length && 0 < youLent.length}
           entityId={entityId}
           entityType={entityType}
           cumulatedBalances={balances}
@@ -71,6 +79,7 @@ const CumulatedBalanceDisplay: React.FC<{
   className?: string;
   cumulatedBalances?: { currency: string; amount: bigint }[];
   forceShowButton?: boolean;
+  signed?: boolean;
   currencies: string[];
 }> = ({
   prefix = '',
@@ -79,6 +88,7 @@ const CumulatedBalanceDisplay: React.FC<{
   className = '',
   cumulatedBalances,
   forceShowButton = false,
+  signed,
   currencies,
 }) => {
   if (!cumulatedBalances || cumulatedBalances.length === 0) {
@@ -100,6 +110,7 @@ const CumulatedBalanceDisplay: React.FC<{
         entityId={entityId}
         entityType={entityType}
         forceShowButton={forceShowButton}
+        signed={signed}
         showMultiOption
         overrideCurrencies={currencies}
       />

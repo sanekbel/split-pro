@@ -358,7 +358,7 @@ export const AddOrEditExpensePage: React.FC<{
             {expenseId ? t('actions.edit_expense') : t('actions.add_expense')}
           </h1>
           <Button
-            className="disabled:bg-secondary disabled:text-muted-foreground h-11 justify-self-end rounded-full px-5 text-base disabled:opacity-100 max-[359px]:px-3"
+            className="justify-self-end text-base max-[359px]:px-3"
             loading={addExpenseMutation.isPending || isFileUploading}
             disabled={!canSave}
             onClick={addExpense}
@@ -507,7 +507,7 @@ export const AddOrEditExpensePage: React.FC<{
                 {transactionId && (
                   <Button
                     variant="ghost"
-                    className="size-13 shrink-0 p-0 text-red-500"
+                    className="text-danger size-13 shrink-0 p-0"
                     aria-label={t('expense_details.clear')}
                     onClick={clearTransaction}
                   >

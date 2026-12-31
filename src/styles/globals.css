@@ -17,6 +17,8 @@
 
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  /* Text of an action that destroys something; `negative` is for money you owe. */
+  --color-danger: var(--negative);
   --color-sheet: var(--sheet);
 
   --color-primary: var(--primary);
@@ -85,15 +87,6 @@
   }
   @media (width >= 1400px) {
     max-width: 1400px;
-  }
-}
-
-@utility responsive-icon {
-  @media (width < --theme(--breakpoint-xs)) {
-    font-size: 0;
-    svg {
-      font-size: initial;
-    }
   }
 }
 

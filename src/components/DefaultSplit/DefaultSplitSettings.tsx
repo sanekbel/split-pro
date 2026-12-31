@@ -11,21 +11,19 @@ import {
 import { type Participant, useAddExpenseStore } from '~/store/addStore';
 
 import { SplitExpenseForm } from '../AddExpense/SplitTypeSection';
-import { Button } from '../ui/button';
 
 interface DefaultSplitSettingsProps {
   participants: Participant[];
   defaultSplit: SerializedDefaultSplitConfig | null | undefined;
-  triggerLabel: string;
-  disabled?: boolean;
+  /** The trigger. */
+  children: React.ReactNode;
   onSave: (defaultSplit: SerializedDefaultSplitConfig) => void;
 }
 
 export const DefaultSplitSettings: React.FC<DefaultSplitSettingsProps> = ({
   participants,
   defaultSplit,
-  triggerLabel,
-  disabled,
+  children,
   onSave,
 }) => {
   const splitType = useAddExpenseStore((s) => s.splitType);
@@ -85,9 +83,7 @@ export const DefaultSplitSettings: React.FC<DefaultSplitSettingsProps> = ({
       onOpenChange={onOpenChange}
       onTriggerClick={onTriggerClick}
     >
-      <Button size="sm" variant="secondary" disabled={disabled}>
-        {triggerLabel}
-      </Button>
+      {children}
     </SplitExpenseForm>
   );
 };

@@ -1,5 +1,4 @@
-import { PlusIcon } from '@heroicons/react/24/solid';
-import { Users } from 'lucide-react';
+import { PlusIcon, Users } from 'lucide-react';
 import { useTranslation } from 'next-i18next';
 import Head from 'next/head';
 import { useEffect, useMemo } from 'react';
@@ -45,11 +44,13 @@ const BalancePage: NextPageWithUser = () => {
     () => (
       <CreateGroup>
         <Button
-          variant="ghost"
-          className="-mr-2.5 size-11 p-0"
+          variant="secondary"
+          size="sm"
+          className="gap-1.5"
           aria-label={t('group_details.create_group.title')}
         >
-          <PlusIcon className="size-6" />
+          <PlusIcon className="size-4" />
+          {t('actions.create')}
         </Button>
       </CreateGroup>
     ),
@@ -66,9 +67,9 @@ const BalancePage: NextPageWithUser = () => {
           {0 === groupQuery.data?.length ? (
             <EmptyState icon={Users}>
               <CreateGroup>
-                <Button size="lg" className="w-full">
-                  <PlusIcon className="mr-2 h-4 w-4" />
-                  {t('actions.create')}
+                <Button size="lg" className="w-full gap-2">
+                  <PlusIcon className="size-5" />
+                  {t('group_details.create_group.title')}
                 </Button>
               </CreateGroup>
             </EmptyState>
